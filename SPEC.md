@@ -1,0 +1,231 @@
+# Training app — specification
+
+Replaces `training_2026.xlsx` with a phone-first app that is easier to follow, nicer to look at, and used on an iPhone instead of opening the computer.
+
+## Goals
+
+1. **Easy to log**: logging a day takes under 10 seconds on the phone.
+2. **Easy to follow**: one glance shows how the week and month are going.
+3. **Nicer presentation** than the spreadsheet: clean charts and summaries.
+
+Single user. No accounts, no sharing.
+
+## Platform
+
+- **PWA** (installable web app). Install on the iPhone: Safari → Share → *Add to Home Screen*. Runs full-screen and fully **offline** after the first load.
+- **Stack:** React + TypeScript + Vite, Dexie (IndexedDB) for storage, Chart.js for charts, vite-plugin-pwa for offline/install.
+- **Language:** Swedish UI.
+- **Design:** follows the `apple-design` skill: iOS look and feel, spring motion, swipe gestures, sheets, respects reduced motion, follows system light/dark mode, large tap targets.
+- **Navigation:** bottom tab bar: **Idag / Vecka / Månad / Framsteg / År**.
+- **Colors:** one consistent color per session type, used everywhere.
+
+## Hosting and data safety
+
+- **Hosting:** GitHub Pages from this repo, which is made **public**. The host only delivers the app files and updates. **Training data is never sent to it.** Anyone opening the URL gets their own empty copy.
+- **Updates:** every push to `main` deploys automatically; the phone picks up the new version the next time it's online.
+- **Safety measure 1, `.gitignore`:** blocks `*.xlsx`, `*.xls`, `*.csv` and backup files (`*.backup.json`, `backups/`) from ever being committed.
+- **Safety measure 2, keep personal files out of the repo folder:** after the one-time import, `training_2026.xlsx` moves out of the repo folder (e.g. to `Documents\training_2026.xlsx`). Backups are saved to iCloud Drive, never into the repo.
+- The repo contains **only app code**: nothing about the user's weight, training or notes.
+
+## Data storage
+
+- All data lives **only on the phone**, in the installed home-screen app's own storage.
+- On iOS the home-screen app's storage is **separate from Safari**. If the app is opened in a regular Safari tab, it shows an *"Installera appen först"* screen instead of letting you log.
+- ⚠️ On iOS, **removing the home-screen icon deletes the app's data**. Backups matter.
+- **Export backup:** a JSON file through the iOS share sheet; save it to iCloud Drive.
+- **Import backup:** load a backup file. Used on the PC (same app in a desktop browser, via iCloud Drive / iCloud.com) and for restoring.
+- **Backup reminder:** an in-app banner when the last export is old (e.g. more than 30 days).
+- **Excel export:** monthly or yearly `.xlsx` (one row per day plus a sessions sheet), as an archive that doesn't need the app.
+- Built so cloud sync could be added later without a rewrite (keep storage behind a small repository layer).
+- **No notifications** in version 1. iPhone web apps need a push server for those. Use an iPhone Reminder for daily weigh-ins.
+
+## Data model
+
+**Day** (one per date)
+- `date` (ISO date)
+- `weight`: kg, one decimal, optional, at most one per day
+- `status`: `training` | `rest` | `away` | `unlogged` (no record = unlogged)
+- `sessionTypes`: zero or more session type ids (several per day allowed, like the old `xo`)
+- `note`: free text, optional
+- `exercises`: list of exercise entries
+
+**Session type** (editable list): name, color. Seeded with **Hantelträning** and **Kondition**.
+
+**Exercise** (editable list): name and measurement type:
+- `reps`: reps per set
+- `time`: seconds
+- `weightReps`: weight × reps per set
+- `cardio`: minutes + average watts
+
+Seeded with:
+| Exercise | Type | Extra |
+|---|---|---|
+| Pull-ups | reps | band assistance yes/no |
+| Armhävningar | reps | variant: knä / full |
+| Planka | time | |
+| Bulgarian split squats | weightReps | |
+| Cykling | cardio | |
+
+**Exercise entry:** exercise id, sets/values per its type, optional note.
+
+**Week note:** free text per ISO week (weeks start Monday).
+
+**Settings:** start date (**2026-04-16**, used for "days since start" and the training-week counter), weekly session target (default **3**), optional goal weight, last backup time.
+
+### Rules
+
+- Every past day can be edited or cleared.
+- **Away** days are left out of statistics such as sessions per week, averages and streaks.
+- Years run on continuously: no per-year files. Year views have a year selector.
+- A "session" counts once per session type per day (a day with both types counts as 2, matching the old sheet's `xo` = 2).
+
+## Screens
+
+1. **Idag**: quick logging: weight, status, session type toggles, quick exercise entries, note. Start screen.
+2. **Vecka**: Mon–Sun grid (a nicer version of the sheet's week grid), weekly note, progress toward the weekly target.
+3. **Månad**: calendar with each day colored by status/session type; sessions overall and per type; exercise counts per exercise; average weight and change; weight chart for the month with the 7-day average; comparison with the previous month; swipe between months.
+4. **Framsteg**: weight chart with the 7-day average and goal-weight line; sessions per week/month; chart and personal best per exercise (e.g. pull-up max over time).
+5. **År**: replaces the sheet's `tot` tab: total sessions, kg lost, days since start, sessions per month bars, year selector.
+
+## Visual design
+
+The chosen look is **"H · Klar"** in [`design/mockups.html`](design/mockups.html). Open that file in a browser as the visual reference; it has light/dark and real-size (390×844) toggles, and its CSS holds the exact values. `design/mockups-v1.html` to `-v3.html` are earlier rounds, kept for history only. Don't build from them.
+
+### Principles
+
+- **Calm, sharp, minimal.** Thin 1 px borders instead of shadows, small corner radii, no decoration.
+- **One fact once per screen.** A value (weight, goal progress, a count) appears in only one place on a screen. Different screens may repeat it.
+- **Color carries meaning only:** session types, rest days, today, and primary buttons. Everything else is neutral (near-black indigo text on white and light gray).
+- **Every screen starts with a light gray header** holding that screen's most important number(s). Details go in cards below it.
+- Follows the `apple-design` skill for motion and interaction (see Platform).
+
+### Colors
+
+**All colors are theme tokens, defined in one file, so the palette can be changed later by editing hex values in one place.**
+
+- Put every color in a single file, `src/theme/colors.css`, as CSS custom properties: the light values in `:root`, the dark values in `@media (prefers-color-scheme: dark) { :root { … } }`.
+- Components, CSS and charts use only token names (`var(--accent)`), never hex values. Chart.js reads the tokens with `getComputedStyle` when it draws, and redraws when the color scheme changes.
+- Session types store a **token name** in their `color` field (seeded: `hantel`, `kondition`), not a hex value, so changing the theme file recolors them everywhere. A new session type gets the next free spare token (`type-3` … `type-6`).
+- Changing the palette later = edit the hex values in `colors.css` (both the light and the dark row). Nothing else changes.
+
+| Token | Used for | Light | Dark |
+|---|---|---|---|
+| `--bg` | Screen background | `#F7F8FB` | `#0A0C1A` |
+| `--card` | Cards, sheets' inner cards, header buttons | `#FFFFFF` | `#141730` |
+| `--border` | 1 px card borders and dividers | `#E3E6EF` | `#262A4A` |
+| `--header` | Screen header band | `#E7EAF1` | `#1B1E33` |
+| `--text` | Main text and numbers | `#13173D` | `#F1F2FA` |
+| `--text2` | Secondary text, card headings | `#5D6283` | `#9EA3C6` |
+| `--text3` | Faint text, future days, chart dots | `#A7ABC4` | `#4C5178` |
+| `--fill` | Segmented control track, empty bars | `#EEF0F6` | `#1C2040` |
+| `--fill2` | Progress bar track, off switches | `#DCE0EB` | `#2A2F55` |
+| `--segment-on` | Selected segment | `#FFFFFF` | `#353B66` |
+| `--accent` | Primary buttons, selected chips, today ring, goal bar | `#2B338E` | `#FCFCC6` |
+| `--on-accent` | Text on accent | `#FFFFFF` | `#13173D` |
+| `--hantel` (`type-hantel`) | Hantelträning | `#4D6DD1` | `#6F8CEB` |
+| `--on-hantel` | Icon/text on Hantelträning fill | `#FFFFFF` | `#FFFFFF` |
+| `--kondition` (`type-kondition`) | Kondition | `#84D1D1` | `#84D1D1` |
+| `--on-kondition` | Icon/text on Kondition fill | `#13173D` | `#0A0C1A` |
+| `--kondition-ink` | Kondition icon/text on white (unselected toggle) | `#3A9C9C` | `#84D1D1` |
+| `--rest` | Vila (rest day) | `#FCFCC6` | `#34341F` |
+| `--on-rest` | Moon icon on rest tile | `#8E8A45` | `#FCFCC6` |
+| `--away` | Borta stripes | `#A7ABC4` | `#4C5178` |
+| `--chart-line` | Weight line (7-day average) | `#4D6DD1` | `#6F8CEB` |
+| `--positive` | Weight going down (−0,3 kg) | `#2B338E` | `#A0E3E2` |
+| `--tab-inactive` | Inactive tab icons/labels | `#8E93AD` | `#666C94` |
+| `--tab-bar` | Translucent tab bar (with `backdrop-filter: blur(20px) saturate(180%)`) | `rgba(255,255,255,.92)` | `rgba(10,12,26,.9)` |
+| `--type-3` … `--type-6` | Spare colors for new session types | `#9B8AD8`, `#E3A36B`, `#6FB58C`, `#D97A9B` | `#B3A6EA`, `#F0B987`, `#8CCBA5`, `#E899B5` |
+
+How the day states are drawn (week tiles, calendar, markers):
+- **Hantelträning** / **Kondition**: filled with the type color (tiles) or a light tint of it with a 3 px solid bar along the bottom (calendar: 17 % tint for Hantelträning, 30 % for Kondition).
+- **Both types**: diagonal split, Hantelträning top-left, Kondition bottom-right.
+- **Vila**: `--rest` fill with a moon icon (tiles); 55 % `--rest` in the calendar.
+- **Borta**: diagonal stripes in `--away`.
+- **Ej loggad** (past, nothing logged): 1 px `--border` outline, no fill.
+- **Future days**: number in `--text3`, no fill.
+- **Today**: 2 px gap plus a 1.5 px ring in `--accent`.
+
+### Typography
+
+- System font: `-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif` (SF Pro on the iPhone). All numbers use `font-variant-numeric: tabular-nums`.
+- Header title: 30 px, weight 650, letter-spacing −0.028em. Header subtitle (date/range): 14 px, `--text2`.
+- Header key number: 60 px weight 600, letter-spacing −0.04em (Idag weight); 48 px (Vecka sessions); 30 px (Månad's three stats). Unit ("kg") 20 px weight 500 in `--text2`.
+- Card heading: 12 px, weight 600, UPPERCASE, letter-spacing +0.07em, `--text2`.
+- Body 15–17 px regular; meta text 12–13 px `--text2`.
+- Size and spacing in `rem` so the layout scales with the text size.
+
+### Shapes and components
+
+- **Header:** full width, `--header` background, 1 px `--border` bottom line, extends up under the status bar. Holds the title, subtitle, ‹ › buttons where the screen pages (Vecka, Månad, År), and the key number(s). Header buttons are 44×44 (32×32 for ‹ ›), radius 10/7, `--card` with a 1 px border.
+- **Cards:** `--card` background, 1 px `--border`, radius 10, padding 14×16, 16 px side margins, 12 px gap. No shadows.
+- **Segmented control** (Träning / Vila / Borta): `--fill` track, radius 8; the selected segment is `--segment-on` with a faint shadow.
+- **Session type toggles:** two equal buttons, 44 high, radius 8. Selected: filled with the type color, `--on-…` text, check mark. Unselected: 1 px border, type-colored icon.
+- **Steppers:** a joined `[ − | + ]` control (or `[ − | 6 | + ]` for sets), 40 high, 1 px border, radius 8.
+- **Set values:** small boxes, 30 high, radius 6, 1 px border.
+- **Day tiles:** 40×40, radius 6. **Calendar cells:** 42 high, radius 6, 4 px gap.
+- **Icons:** thin line icons (stroke 1.7–2): dumbbell = Hantelträning, bike = Kondition, moon = Vila. The "both" tile shows both icons small in opposite corners.
+- **Primary button:** full width, 50 high, radius 8, `--accent` with `--on-accent` text.
+- **Sheets:** half-sheet from the bottom, top radius 14, grabber, scrim `rgba(0,0,0,.38)`, drag down to dismiss.
+- **Tab bar:** translucent `--tab-bar` with blur, five tabs (Idag / Vecka / Månad / Framsteg / År), thin line icons; the active tab is `--accent`.
+
+### Screens
+
+**Idag**
+- Header: "Idag", the date ("Torsdag 17 december"), label VIKT, the weight as the key number with `[−]` `[+]` buttons (steps of 0,1 kg, prefilled with yesterday's weight; tapping the number opens a decimal keypad), and "Igår 86,7" under it.
+- Behind the weight, faded: this month's weight curve (7-day average) as a background decoration. `--chart-line` with a gradient fill, about 50 % opacity, fading out toward the left so the number stays readable. No axes or labels.
+- Cards: **Dagen** (segmented status + the two session type toggles), **Övningar** (one row per exercise: name and set values; "+ Lägg till" in the card heading), **Anteckning**.
+- Not on this screen: week graph, 7-day average, week number.
+
+**Logga set** (sheet from "Lägg till" on Idag)
+- Title "Lägg till övning" with a close button. Exercise picker as a row of chips (selected = `--accent`).
+- A card with the heading "Reps" (shown once) and one row per set: "Set 1" + `[ − | 6 | + ]`, prefilled from last time, and a dashed "+ Set" row. The fields follow the exercise's measurement type (reps, seconds, weight × reps, minutes + watts).
+- Exercise options as their own row (e.g. "Med gummiband" switch for pull-ups), then "Förra gången: 6 · 5 · 5", then the "Spara" button.
+
+**Vecka**
+- Header: "Vecka 51", "14–20 december", ‹ › to change week (also swipe). Key number: "4 av 3 pass" with a check mark when the target is reached and a goal bar (`--accent` on `--fill2`). The goal appears only here.
+- Cards: the **week tiles** (M T O T F L S letters, a tile per day, that day's weight under each tile), then **what you did** on training days only (weekday + a short summary like "Pull-ups 6·5·5 · Cykling 30 min, 132 W", without repeating the type or the weight), then the **week weight chart** (thin line, header "VIKT" with "Snitt 86,7 kg · −0,5"), then **Veckoanteckning**.
+- Not on this screen: training-week number, per-type count cards, a second goal line.
+
+**Månad**
+- Header: month name and year, ‹ › to change month (also swipe). Key numbers as three columns split by thin lines: sessions ("12", "pass, +2 mot nov"), average weight ("87,2", "snittvikt, kg"), change ("−1,4", "kg i december").
+- Cards: **calendar** (day states as above) with a legend that carries the counts ("Hantel 6 · Kondition 6 · Vila 4 · Borta 2"), **weight chart** (daily weights as small `--text3` dots joined by a thin line, 7-day average as a 3 px `--chart-line`, dashed gridlines in `--border`, axis labels 10 px `--text2`), **Övningar** (exercise name + count per row).
+- Not on this screen: separate per-type count cards (the legend has them).
+
+### Framsteg and År (same style)
+
+Use the same header + cards pattern, tokens and one-fact rule:
+- **Framsteg:** header holds the current weight and the change since the start date ("86,4 kg", "−X kg sedan start"). Cards: weight chart over a selectable period (7-day average line, daily dots, goal-weight line dashed in `--text3`), sessions per week as bars stacked by session type color, and one card per exercise picked from chips: personal best as a large number plus a small line chart over time.
+- **År:** header holds the year with ‹ › (the year selector) and three key numbers in columns: total sessions, kg lost, days since start. Cards: sessions per month as bars stacked by session type color (12 bars, current month marked with `--accent`), then a simple list of months with session count and average weight.
+
+## Delivery
+
+**Stage 1**
+- Project setup (Vite + React + TS, PWA, GitHub Pages deploy, `.gitignore`)
+- Data layer (Dexie) and seed lists
+- **Idag** and **Vecka** screens
+- Backup export / import
+- One-time Excel import script → backup file
+- Install check ("Installera appen först")
+
+**Stage 2**
+- **Månad**, **Framsteg** and **År** screens
+- Excel export
+- Weekly target and goal weight in the UI
+- Backup reminder banner
+
+## One-time import of `training_2026.xlsx`
+
+A script run on the PC reads the Excel file and writes a backup JSON that is imported in the app on the phone. The Excel file is never committed.
+
+Source structure, as found in the file:
+- Sheets `jan, feb, mars, april, maj, juni, juli, aug, sep, okt, nov, dec`, plus a summary sheet `tot` (derived only, so it is not imported).
+- Data starts in April 2026; logging is sparse from September.
+- Per month sheet:
+  - `A1`: first day of the month (Excel serial date).
+  - Rows 3–33: `B` = date (Excel serial), `C` = weight (kg), `D` = day note (`-` means empty).
+  - Week grid in rows 3–8: `G` = `"vecka N"` (ISO week number), `H..N` = Mon..Sun codes: `x` = Hantelträning, `o` = Kondition, `xo` = both, `-` = away/no data, empty = rest/nothing.
+  - A week that spans two months appears on **both** sheets. Cells for dates outside the sheet's month are filled with `-`, so **only take grid cells whose date falls inside that sheet's month**.
+  - `F` in rows 3–8: the training-week counter since the start (week 1 = ISO week 16 of 2026, so training week N = ISO week N + 15).
+  - `T`: weekly free-text notes, with headings like `"Vecka 3"` (the training-week counter) followed by note lines. Attach the lines to the matching ISO week as the week note. Do not try to pull exercise numbers out of the text.
+  - Ignore the helper row `H9:N9` (current-week dates from `TODAY()`), the legend in `P3:Q6` and the summary cells in `Q10:Q14`.
+- Mapping: a `-` grid cell for a date in the month → status `away`. `x`/`o`/`xo` → status `training` with those session types. Empty → no record (unlogged), unless a weight or note exists for that day.

@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training app: pick a look (round 3)</title>
+<style>
+/* ---------- Page ---------- */
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #E8E8ED; color: #1d1d1f;
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; }
+body.pdark { background: #0b0b0c; color: #f5f5f7; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.top { padding-top: 36px; }
+h1 { font-size: 34px; line-height: 1.1; letter-spacing: -.022em; margin: 0 0 8px; }
+.lead { font-size: 17px; color: #6e6e73; max-width: 760px; margin: 0; }
+body.pdark .lead, body.pdark .muted { color: #a1a1a6; }
+.muted { color: #6e6e73; }
+.controls { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; margin: 22px 0 18px; }
+.controls label { font-size: 13px; font-weight: 600; color: #6e6e73; margin-right: 8px; text-transform: uppercase; letter-spacing: .04em; }
+.seg-page { display: inline-flex; background: rgba(120,120,128,.16); border-radius: 10px; padding: 2px; }
+.seg-page button { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; padding: 6px 16px; border-radius: 8px; color: inherit; cursor: pointer; }
+.seg-page button.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+body.pdark .seg-page button.on { background: #636366; }
+.rec { background: #fff; border-radius: 18px; padding: 18px 22px; max-width: 860px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+body.pdark .rec { background: #1c1c1e; }
+.rec b { font-weight: 650; }
+.rec p { margin: 4px 0; }
+section.dir { padding: 44px 0 8px; }
+.dirhead { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+.badge { width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; font-size: 26px; font-weight: 800; color: #fff; flex: none; }
+.dirhead h2 { margin: 0; font-size: 26px; letter-spacing: -.018em; line-height: 1.15; }
+.dirhead h2 small { font-size: 15px; font-weight: 600; color: #fff; background: #34c759; border-radius: 6px; padding: 2px 8px; margin-left: 8px; vertical-align: 4px; letter-spacing: 0; }
+.dirhead p { margin: 4px 0 0; max-width: 720px; }
+.proscons { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 8px; font-size: 14px; }
+.proscons div::before { font-weight: 700; margin-right: 4px; }
+.pro::before { content: "+"; color: #34c759; }
+.con::before { content: "–"; color: #ff3b30; }
+.swatches { display: flex; flex-wrap: wrap; gap: 14px; margin: 16px 0 0; padding: 12px 16px; border-radius: 14px; background: var(--bg); color: var(--text); width: fit-content; transition: background .3s, color .3s; }
+.sw-i { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+.sw-c { width: 22px; height: 22px; border-radius: 7px; flex: none; }
+.sw-c small { display: none; }
+.sw-i code { font: 11px ui-monospace, Consolas, monospace; color: var(--text2); }
+.typo { font-size: 13px; margin-top: 10px; }
+.phones { display: flex; gap: 22px; overflow-x: auto; padding: 22px 6px 26px; scroll-snap-type: x proximity; }
+figure { margin: 0; flex: none; width: calc(412px * var(--z, .72)); scroll-snap-align: start; }
+figcaption { font-size: 13.5px; margin-top: 12px; line-height: 1.4; }
+figcaption b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+.mix { margin: 40px auto 60px; }
+.mix ul { margin: 8px 0 0; padding-left: 20px; }
+
+/* ---------- Phone shell ---------- */
+.phone { zoom: var(--z, .72); width: 390px; height: 844px; margin: 11px; border-radius: 55px; position: relative; overflow: hidden;
+  background: var(--bg); color: var(--text);
+  box-shadow: 0 0 0 10px #161618, 0 0 0 11.5px #3a3a3c, 0 34px 70px rgba(0,0,0,.28);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 17px; line-height: 1.29; letter-spacing: -.01em; transition: background .3s, color .3s; }
+.screen { position: absolute; inset: 0; overflow-y: auto; padding-bottom: 110px; scrollbar-width: none; }
+.screen::-webkit-scrollbar { display: none; }
+.island { position: absolute; left: 50%; top: 11px; width: 124px; height: 36px; margin-left: -62px; background: #000; border-radius: 20px; z-index: 40; }
+.status { height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 4px 30px 0 46px; font-weight: 600; font-size: 17px; letter-spacing: -.02em; }
+.status svg { display: block; }
+.sicons { display: flex; gap: 6px; align-items: center; }
+.homebar { position: absolute; bottom: 8px; left: 50%; width: 136px; height: 5px; margin-left: -68px; border-radius: 3px; background: var(--text); z-index: 45; }
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; display: flex; z-index: 20;
+  background: var(--bar); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); border-top: .5px solid var(--sep); }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-top: 7px; font-size: 10px; font-weight: 500; letter-spacing: .01em; color: var(--tabi); }
+.tab.on { color: var(--accent); }
+.ic { display: block; flex: none; }
+.grow { flex: 1; min-width: 0; }
+
+/* ---------- Colour tokens per direction ---------- */
+.A { --bg:#F2F2F7; --card:#FFFFFF; --text:#000000; --text2:rgba(60,60,67,.6); --text3:rgba(60,60,67,.3); --sep:rgba(60,60,67,.29); --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.16); --segon:#FFFFFF;
+  --accent:#007AFF; --hantel:#FF9500; --kond:#34C759; --rest:#C7C7CC; --away:#8E8E93; --good:#34C759; --bar:rgba(249,249,249,.92); --tabi:#999999; }
+.A.dark { --bg:#000000; --card:#1C1C1E; --text:#FFFFFF; --text2:rgba(235,235,245,.6); --text3:rgba(235,235,245,.3); --sep:rgba(84,84,88,.65); --fill:rgba(118,118,128,.24); --fill2:rgba(120,120,128,.32); --segon:#636366;
+  --accent:#0A84FF; --hantel:#FF9F0A; --kond:#30D158; --rest:#48484A; --away:#8E8E93; --good:#30D158; --bar:rgba(22,22,23,.9); --tabi:#8D8D93; }
+
+.B { --bg:#FFFFFF; --card:#F2F2F7; --card2:#E5E5EA; --text:#000000; --text2:rgba(60,60,67,.62); --text3:rgba(60,60,67,.3); --sep:rgba(60,60,67,.2); --fill:rgba(120,120,128,.12);
+  --accent:#3FA300; --onaccent:#FFFFFF; --hantel:#FF2D55; --kond:#00A3C4; --rest:#D1D1D6; --away:#AEAEB2; --good:#3FA300; --bar:rgba(255,255,255,.9); --tabi:#999999; }
+.B.dark { --bg:#000000; --card:#1C1C1E; --card2:#2C2C2E; --text:#FFFFFF; --text2:rgba(235,235,245,.6); --text3:rgba(235,235,245,.28); --sep:rgba(84,84,88,.6); --fill:rgba(118,118,128,.24);
+  --accent:#A4F23A; --onaccent:#000000; --hantel:#FF375F; --kond:#2CDCF2; --rest:#3A3A3C; --away:#636366; --good:#A4F23A; --bar:rgba(18,18,18,.9); --tabi:#7C7C80; }
+
+.C { --bg:#F2F2F7; --card:#FFFFFF; --text:#000000; --text2:rgba(60,60,67,.6); --text3:rgba(60,60,67,.3); --sep:rgba(60,60,67,.18); --fill:rgba(120,120,128,.12); --segon:#FFFFFF;
+  --accent:#5856D6; --hantel:#F2545B; --kond:#0FA3B1; --rest:#E5E5EA; --away:#AEAEB2; --good:#34A853; --bar:rgba(249,249,249,.92); --tabi:#999999; }
+.C.dark { --bg:#000000; --card:#1C1C1E; --text:#FFFFFF; --text2:rgba(235,235,245,.6); --text3:rgba(235,235,245,.3); --sep:rgba(84,84,88,.55); --fill:rgba(118,118,128,.24); --segon:#636366;
+  --accent:#7D7AFF; --hantel:#FF6B70; --kond:#3FD0DC; --rest:#2C2C2E; --away:#636366; --good:#30D158; --bar:rgba(22,22,23,.9); --tabi:#8D8D93; }
+
+.hatch { background: repeating-linear-gradient(135deg, var(--away) 0 2px, transparent 2px 6px); }
+
+/* ---------- A: Lugn (Settings-like) ---------- */
+.anav { padding: 2px 16px 6px; }
+.anav .tl { display: flex; align-items: flex-end; justify-content: space-between; }
+.atl { font-size: 34px; font-weight: 700; letter-spacing: -.024em; line-height: 41px; }
+.asub { font-size: 15px; color: var(--text2); margin-top: 1px; }
+.achev { display: flex; gap: 22px; color: var(--accent); padding-bottom: 8px; }
+.gh { font-size: 13px; text-transform: uppercase; letter-spacing: -.005em; color: var(--text2); padding: 20px 32px 7px; }
+.gf { font-size: 13px; color: var(--text2); padding: 7px 32px 0; letter-spacing: -.005em; }
+.grp { background: var(--card); border-radius: 10px; margin: 0 16px; overflow: hidden; }
+.row { min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; position: relative; }
+.row.two { padding-top: 10px; padding-bottom: 10px; }
+.row + .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--sep); }
+.row.ins::before, .row.ins + .row::before { left: 57px; }
+.sq { width: 29px; height: 29px; border-radius: 7px; display: grid; place-items: center; color: #fff; flex: none; }
+.s2 { font-size: 15px; color: var(--text2); margin-top: 2px; letter-spacing: -.015em; }
+.aval { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.stp { display: flex; align-items: center; background: var(--fill2); border-radius: 8px; height: 32px; }
+.stp b { width: 47px; display: grid; place-items: center; color: var(--text); }
+.stp i { width: 1px; height: 18px; background: var(--sep); }
+.seg { display: flex; background: var(--fill); border-radius: 9px; padding: 2px; margin: 8px 0; }
+.seg span { flex: 1; text-align: center; font-size: 13px; font-weight: 500; padding: 6px 0; border-radius: 7px; }
+.seg .on { background: var(--segon); box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.04); font-weight: 600; }
+.sw { width: 51px; height: 31px; border-radius: 16px; background: var(--fill2); position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 3px 1px rgba(0,0,0,.06); }
+.sw.on { background: var(--on, #34C759); }
+.sw.on::after { left: 22px; }
+.chev { color: var(--text3); }
+.row.acc { color: var(--accent); }
+.abar { height: 6px; border-radius: 3px; background: var(--fill2); overflow: hidden; }
+.abar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.ok { color: var(--good); font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+.aday { width: 38px; flex: none; text-align: center; font-size: 20px; font-weight: 500; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.aday small { display: block; font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .02em; }
+.aday.today, .aday.today small { color: var(--accent); }
+.adots { display: flex; align-items: center; gap: 4px; }
+.adots span { margin-left: 4px; }
+.adot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.adot.ring { background: none !important; box-shadow: inset 0 0 0 1.6px var(--rest); }
+.adash { width: 10px; height: 2.5px; border-radius: 2px; background: var(--away); display: inline-block; }
+.aw { font-size: 15px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.future { color: var(--text3); }
+.acal { padding: 10px 6px 4px; }
+.acalh, .acalg { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+.acalh span { font-size: 13px; font-weight: 600; color: var(--text3); padding-bottom: 6px; }
+.acel { height: 47px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-top: 2px; }
+.acel .n { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; font-size: 19px; font-variant-numeric: tabular-nums; }
+.acel.today .n { background: var(--accent); color: #fff; font-weight: 600; }
+.acel.f .n { color: var(--text2); }
+.acel.a .n { color: var(--text3); }
+.acel .m { display: flex; gap: 2px; height: 6px; align-items: center; }
+.acel .m .adot { width: 6px; height: 6px; }
+.acel .m .adash { width: 7px; height: 2px; }
+.aleg { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; font-size: 12px; color: var(--text2); padding: 8px 4px 8px; border-top: .5px solid var(--sep); margin-top: 4px; }
+.aleg span { display: flex; align-items: center; gap: 5px; }
+.anum { font-size: 17px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.under { position: absolute; inset: 0; transform: scale(.92) translateY(-10px); transform-origin: 50% 0; border-radius: 14px; overflow: hidden; filter: brightness(.55); background: var(--bg); }
+.A.sheetphone, .A.sheetphone.dark { background: #000; }
+.asheet { position: absolute; left: 0; right: 0; top: 64px; bottom: 0; background: var(--bg); border-radius: 12px 12px 0 0; overflow: hidden; z-index: 25; }
+.ashh { display: flex; justify-content: space-between; align-items: center; height: 56px; padding: 0 16px; font-weight: 600; }
+.ashh .t { color: var(--accent); font-weight: 400; }
+.ashh .t.b { font-weight: 600; }
+.ashh .grab { position: absolute; top: 5px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--text3); }
+
+/* ---------- B: Kraft (Fitness-like) ---------- */
+.B { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+.rnd { font-family: ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.bhead { padding: 4px 20px 12px; display: flex; justify-content: space-between; align-items: flex-end; }
+.bkick { font-size: 13px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--accent); }
+.btl { font-size: 34px; font-weight: 800; letter-spacing: -.025em; line-height: 1.1; }
+.bcard { background: var(--card); border-radius: 22px; margin: 0 16px 12px; padding: 16px 20px; position: relative; }
+.blab { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); }
+.bsec { padding: 10px 20px 8px; display: flex; justify-content: space-between; align-items: center; }
+.bbig { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+.bunit { font-size: 24px; font-weight: 700; color: var(--text2); }
+.bdelta { margin-left: auto; font-size: 15px; font-weight: 700; color: var(--good); background: color-mix(in srgb, var(--good) 16%, transparent); padding: 5px 10px; border-radius: 12px; }
+.ruler { position: relative; height: 54px; margin-top: 6px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+.ruler .ticks { position: absolute; left: 0; right: 0; top: 0; height: 30px;
+  background: repeating-linear-gradient(90deg, var(--text2) 0 2px, transparent 2px 60px) 51px 0 / 100% 28px no-repeat,
+              repeating-linear-gradient(90deg, var(--text3) 0 2px, transparent 2px 12px) 3px 8px / 100% 20px no-repeat; }
+.ruler .lbl { position: absolute; top: 34px; transform: translateX(-50%); font-size: 13px; font-weight: 700; color: var(--text2); }
+.ruler .mark { position: absolute; left: 158px; top: -4px; width: 4px; height: 38px; border-radius: 2px; background: var(--accent); }
+.bpills { display: flex; gap: 8px; padding: 0 16px 12px; }
+.bpills span { padding: 8px 16px; border-radius: 20px; background: var(--card); font-weight: 700; font-size: 15px; color: var(--text2); }
+.bpills .on { background: var(--text); color: var(--bg); }
+.btiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px 12px; }
+.btile { height: 118px; border-radius: 22px; background: var(--card); padding: 14px; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+.btile.on { background: var(--c); color: #fff; }
+.bic { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 20%, transparent); color: var(--c); }
+.btile.on .bic { background: rgba(255,255,255,.24); color: #fff; }
+.bchk { position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--c); display: grid; place-items: center; }
+.btn { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+.bts { font-size: 13px; font-weight: 600; opacity: .75; }
+.btile:not(.on) .bts { color: var(--text2); opacity: 1; }
+.bchips { display: flex; gap: 8px; margin-top: 10px; }
+.bchip { min-width: 56px; height: 56px; padding: 0 10px; border-radius: 17px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); display: grid; place-items: center; font-size: 25px; }
+.bchip.add { background: none; border: 2px dashed var(--text3); color: var(--text2); }
+.bchip small { font-size: 14px; margin-left: 1px; }
+.bbtn { margin: 4px 16px 12px; height: 56px; border-radius: 18px; background: var(--accent); color: var(--onaccent); font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.bnote { font-size: 16px; line-height: 1.35; margin-top: 6px; }
+.bring-wrap { display: flex; align-items: center; gap: 18px; }
+.bstats { display: flex; flex-direction: column; gap: 12px; }
+.bstat .v { font-size: 30px; line-height: 1; }
+.bdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 4px; margin-top: 12px; }
+.bday .l { font-size: 13px; font-weight: 700; color: var(--text2); margin-bottom: 6px; }
+.bday.today .l { color: var(--accent); }
+.bcirc { width: 40px; height: 40px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.bday.today .bcirc { box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--accent); }
+.bday .w { font-size: 13px; font-weight: 700; margin-top: 7px; color: var(--text2); }
+.bdl { display: flex; gap: 12px; align-items: center; padding: 10px 0; }
+.bdl + .bdl { border-top: .5px solid var(--sep); }
+.bdl .bar { width: 5px; align-self: stretch; border-radius: 3px; }
+.bdl .d { font-size: 13px; font-weight: 800; color: var(--text2); width: 44px; text-transform: uppercase; letter-spacing: .04em; }
+.bdl .t { font-weight: 700; font-size: 16px; }
+.bdl .s { font-size: 14px; color: var(--text2); }
+.bdl .kg { font-size: 17px; }
+.bgrid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px 12px; }
+.bgrid2 .bcard { margin: 0; }
+.bcalh, .bcalg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.bcalh span { text-align: center; font-size: 12px; font-weight: 700; color: var(--text2); padding-bottom: 2px; }
+.bcel { aspect-ratio: 1; border-radius: 11px; position: relative; font-size: 12px; font-weight: 800; padding: 5px 6px; color: #fff; }
+.bcel.r { background: var(--rest); color: var(--text2); }
+.bcel.u { box-shadow: inset 0 0 0 1.5px var(--text3); color: var(--text2); }
+.bcel.f { background: var(--fill); color: var(--text3); }
+.bcel.a { color: var(--text2); }
+.bcel.today { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--text); }
+.bleg { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 12px; font-weight: 600; color: var(--text2); }
+.bleg span { display: flex; align-items: center; gap: 5px; }
+.bleg i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.bbarrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.bbarrow .tr { flex: 1; height: 12px; border-radius: 6px; background: var(--fill); overflow: hidden; }
+.bbarrow .tr i { display: block; height: 100%; border-radius: 6px; }
+.bbarrow .n { width: 26px; text-align: right; font-size: 20px; }
+.bbarrow .lb { width: 86px; font-size: 13px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .04em; }
+.bsheet-top { display: flex; justify-content: space-between; align-items: center; padding: 6px 16px 0; }
+.bx { width: 34px; height: 34px; border-radius: 50%; background: var(--card); display: grid; place-items: center; color: var(--text2); }
+.bstep { display: flex; align-items: center; justify-content: space-between; padding: 0 22px; margin-top: 18px; }
+.bround { width: 78px; height: 78px; border-radius: 50%; background: var(--card); display: grid; place-items: center; color: var(--text); }
+.bround.p { background: color-mix(in srgb, var(--hantel) 22%, transparent); color: var(--hantel); }
+.bsetrow { display: flex; justify-content: center; gap: 10px; margin-top: 26px; }
+.bsetrow .bchip { --c: var(--hantel); }
+.bsetrow .cur { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--hantel); }
+.btoggle { display: flex; align-items: center; justify-content: space-between; margin: 26px 16px 0; background: var(--card); border-radius: 18px; padding: 14px 18px; font-weight: 700; }
+.btoggle .sw { --fill2: var(--card2); }
+
+/* ---------- C: Balans (Health-like) ---------- */
+.cnav { padding: 2px 20px 12px; display: flex; justify-content: space-between; align-items: flex-end; }
+.ctl { font-size: 34px; font-weight: 700; letter-spacing: -.024em; line-height: 41px; }
+.csub { font-size: 15px; color: var(--text2); margin-top: 1px; }
+.cpill { font-size: 13px; font-weight: 600; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); padding: 5px 11px; border-radius: 14px; margin-bottom: 8px; }
+.cchev { display: flex; gap: 8px; margin-bottom: 6px; }
+.cchev span { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: var(--accent); }
+.ccard { background: var(--card); border-radius: 18px; margin: 0 16px 12px; padding: 14px 16px; }
+.chd { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--accent); letter-spacing: -.01em; }
+.chd .r { margin-left: auto; color: var(--text2); font-weight: 400; font-size: 14px; }
+.chd .btnc { margin-left: auto; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 14px; padding: 4px 11px 4px 8px; display: flex; gap: 3px; align-items: center; font-weight: 600; font-size: 14px; }
+.cbig { font-size: 44px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
+.cbig small { font-size: 20px; font-weight: 600; color: var(--text2); letter-spacing: 0; margin-left: 3px; }
+.cwrow { display: flex; align-items: center; margin-top: 10px; }
+.cbtn { width: 44px; height: 44px; border-radius: 50%; background: var(--fill); color: var(--accent); display: grid; place-items: center; margin-left: 10px; }
+.cmeta { font-size: 14px; color: var(--text2); margin-top: 6px; display: flex; justify-content: space-between; }
+.cmeta b { color: var(--good); font-weight: 600; }
+.cseg { display: flex; background: var(--fill); border-radius: 9px; padding: 2px; margin: 12px 0; }
+.cseg span { flex: 1; text-align: center; font-size: 14px; font-weight: 500; padding: 6px 0; border-radius: 7px; }
+.cseg .on { background: var(--segon); box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.04); font-weight: 600; }
+.cchips { display: flex; gap: 8px; flex-wrap: wrap; }
+.cchip { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px 0 10px; border-radius: 20px; font-size: 15px; font-weight: 600;
+  background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c); }
+.cchip.on { background: var(--c); color: #fff; }
+.cex { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.cex + .cex { border-top: .5px solid var(--sep); }
+.cexi { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c); flex: none; }
+.cex .n { font-size: 17px; font-weight: 500; }
+.cex .s { font-size: 13px; color: var(--text2); }
+.csets { display: flex; gap: 5px; }
+.csets span { min-width: 30px; height: 30px; padding: 0 6px; border-radius: 9px; background: var(--fill); display: grid; place-items: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cnote { font-size: 16px; margin-top: 6px; line-height: 1.35; }
+.cprog { display: flex; align-items: center; gap: 16px; }
+.cprog .t { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.cprog .s { font-size: 14px; color: var(--text2); }
+.cleg { display: flex; gap: 14px; margin-top: 6px; font-size: 13px; color: var(--text2); }
+.cleg span { display: flex; align-items: center; gap: 5px; }
+.cleg i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.cweek { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; margin-top: 4px; }
+.cwd .l { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 7px; text-transform: uppercase; }
+.cwd.today .l { color: var(--accent); }
+.ctile { width: 40px; height: 40px; border-radius: 12px; margin: 0 auto; display: grid; place-items: center; color: #fff; position: relative; overflow: hidden; }
+.ctile.r { background: var(--rest); color: var(--text2); }
+.ctile.f { box-shadow: inset 0 0 0 1.5px var(--sep); background: none; }
+.cwd.today .ctile { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+.cwd .d { font-size: 13px; font-weight: 600; margin-top: 7px; }
+.cwd .w { font-size: 11px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.cdl { display: flex; gap: 12px; align-items: center; padding: 9px 0; }
+.cdl + .cdl { border-top: .5px solid var(--sep); }
+.cdl .mini { width: 28px; height: 28px; border-radius: 8px; position: relative; display: grid; place-items: center; color: #fff; flex: none; }
+.cdl .t { font-size: 16px; font-weight: 500; }
+.cdl .s { font-size: 13px; color: var(--text2); }
+.cdl .kg { font-size: 15px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.ccalh, .ccalg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+.ccalh span { font-size: 12px; font-weight: 600; color: var(--text2); padding: 4px 0 2px; }
+.ccel { height: 42px; border-radius: 11px; display: grid; place-items: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; position: relative; }
+.ccel.r { background: var(--rest); color: var(--text2); font-weight: 500; }
+.ccel.u { color: var(--text2); font-weight: 400; box-shadow: inset 0 0 0 1.5px var(--fill); }
+.ccel.f { color: var(--text3); font-weight: 400; }
+.ccel.a { color: var(--text2); font-weight: 500; }
+.ccel.today { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+.cleg2 { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 12px; color: var(--text2); }
+.cleg2 span { display: flex; align-items: center; gap: 5px; }
+.cleg2 i { width: 13px; height: 13px; border-radius: 4px; display: inline-block; }
+.cgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px 12px; }
+.cgrid .ccard { margin: 0; }
+.cstat .v { font-size: 30px; font-weight: 600; letter-spacing: -.025em; margin-top: 6px; line-height: 1; font-variant-numeric: tabular-nums; }
+.cstat .v small { font-size: 15px; color: var(--text2); font-weight: 500; margin-left: 2px; letter-spacing: 0; }
+.cstat .s { font-size: 13px; color: var(--text2); margin-top: 4px; }
+.cbars .row2 { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 15px; }
+.cbars .row2 .nm { width: 150px; }
+.cbars .tr { flex: 1; height: 8px; border-radius: 4px; background: var(--fill); overflow: hidden; }
+.cbars .tr i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.cbars .row2 .c { width: 20px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cscrim { position: absolute; inset: 0; background: rgba(0,0,0,.35); z-index: 22; }
+.csheet { position: absolute; left: 0; right: 0; bottom: 0; height: 590px; background: var(--bg); border-radius: 30px 30px 0 0; z-index: 25; padding: 8px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.18); }
+.csheet .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--text3); margin: 0 auto 10px; }
+.csh { display: flex; align-items: center; justify-content: space-between; padding: 0 20px 14px; }
+.csh .t { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.cx { width: 30px; height: 30px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; color: var(--text2); }
+.cpick { display: flex; gap: 8px; padding: 0 20px 16px; overflow: hidden; white-space: nowrap; }
+.cpick span { padding: 9px 15px; border-radius: 20px; background: var(--card); font-size: 15px; font-weight: 600; flex: none; }
+.cpick .on { background: var(--accent); color: #fff; }
+.cset { display: flex; align-items: center; padding: 8px 0; }
+.cset + .cset { border-top: .5px solid var(--sep); }
+.cset .l { flex: 1; font-size: 17px; }
+.cset .l small { display: block; font-size: 13px; color: var(--text2); }
+.cstepper { display: flex; align-items: center; gap: 14px; }
+.cstepper .b { width: 36px; height: 36px; border-radius: 50%; background: var(--fill); color: var(--accent); display: grid; place-items: center; }
+.cstepper .v { font-size: 22px; font-weight: 600; width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
+.caddset { margin-top: 6px; padding: 10px; border: 1.5px dashed var(--sep); border-radius: 12px; text-align: center; color: var(--accent); font-weight: 600; font-size: 15px; }
+.cprimary { margin: 4px 16px 0; height: 52px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 600; font-size: 17px; display: grid; place-items: center; }
+
+/* ---------- D: Grafit (monochrome, flat) ---------- */
+.D { --bg:#FFFFFF; --surface:#F4F4F5; --text:#0A0A0A; --text2:#6E6E73; --text3:#B4B4B8; --line:#E6E6E8; --sep:#E6E6E8; --fill:#F1F1F2; --fill2:#E4E4E7;
+  --accent:#0A0A0A; --hantel:#0A0A0A; --kond:#9C9CA1; --onkond:#FFFFFF; --rest:#ECECEE; --away:#B4B4B8; --bar:rgba(255,255,255,.92); --tabi:#A1A1A6; }
+.D.dark { --bg:#000000; --surface:#121214; --text:#F5F5F7; --text2:#8E8E93; --text3:#48484A; --line:#242426; --sep:#242426; --fill:#1A1A1C; --fill2:#2C2C2E;
+  --accent:#F5F5F7; --hantel:#F5F5F7; --kond:#6E6E73; --onkond:#000000; --rest:#1E1E20; --away:#48484A; --bar:rgba(0,0,0,.88); --tabi:#636366; }
+.D, .E { letter-spacing: -.008em; }
+.dnav { padding: 6px 20px 18px; display: flex; justify-content: space-between; align-items: flex-end; }
+.dtl { font-size: 28px; font-weight: 600; letter-spacing: -.028em; line-height: 1.1; }
+.dsub { font-size: 13px; color: var(--text2); margin-top: 4px; letter-spacing: 0; }
+.dchev { display: flex; gap: 6px; }
+.dchev span { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 6px; display: grid; place-items: center; }
+.dsec { padding: 16px 20px 18px; border-top: 1px solid var(--line); }
+.dlab { font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--text2); margin-bottom: 10px; }
+.drow { display: flex; align-items: center; gap: 8px; }
+.dbig { font-size: 56px; font-weight: 300; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+.dbig small { font-size: 17px; font-weight: 400; color: var(--text2); margin-left: 6px; letter-spacing: 0; }
+.dunit { font-size: 17px; color: var(--text2); margin-left: 6px; }
+.dsq { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 8px; display: grid; place-items: center; flex: none; }
+.dmeta { display: flex; gap: 18px; font-size: 13px; color: var(--text2); flex-wrap: wrap; }
+.dmeta span { display: flex; align-items: center; gap: 5px; }
+.dmeta b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.dseg { display: flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; margin-bottom: 10px; }
+.dseg span { flex: 1; text-align: center; font-size: 14px; font-weight: 500; padding: 7px 0; border-radius: 6px; color: var(--text2); }
+.dseg .on { background: var(--text); color: var(--bg); }
+.dtog { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dt { height: 50px; border: 1px solid var(--line); border-radius: 8px; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 15px; font-weight: 500; }
+.dt.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.dt .ck { margin-left: auto; }
+.dmk, .dt .mk { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+.dt .mk { background: var(--c); }
+.dt.on .mk { box-shadow: 0 0 0 1.5px var(--bg); }
+.dtr { display: flex; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.dtr .n { font-size: 16px; font-weight: 500; }
+.dtr .s { font-size: 13px; color: var(--text2); margin-top: 1px; }
+.dsets { display: flex; gap: 4px; font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 500; }
+.dsets span { min-width: 32px; text-align: right; }
+.dlink { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; padding-top: 14px; }
+.dnote { font-size: 15px; line-height: 1.4; }
+.dsegbar { position: relative; display: flex; gap: 4px; margin-top: 14px; }
+.dsegbar i { flex: 1; height: 4px; border-radius: 1px; background: var(--text); }
+.dsegbar b { position: absolute; top: -5px; width: 1.5px; height: 14px; background: var(--text2); }
+.dweek { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+.dwd .l { font-size: 11px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+.dwd .d { font-size: 12px; margin-top: 6px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.dwd.today .l, .dwd.today .d { color: var(--text); font-weight: 700; }
+.dcell { aspect-ratio: 1; border-radius: 4px; }
+.dwd.today .dcell { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--text); }
+.ddl { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.ddl:last-child { border-bottom: 0; padding-bottom: 0; }
+.ddl:first-child { padding-top: 0; }
+.ddl .dd { width: 54px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; flex: none; }
+.ddl .t { font-size: 15px; }
+.ddl .s { font-size: 12px; color: var(--text2); margin-top: 1px; }
+.ddl .kg { font-size: 15px; font-variant-numeric: tabular-nums; }
+.ddl.f { color: var(--text3); }
+.dcalh, .dcalg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.dcalh span { font-size: 11px; font-weight: 600; color: var(--text2); padding: 0 0 4px 5px; }
+.dcel { aspect-ratio: 1; border-radius: 4px; font-size: 11px; font-weight: 600; padding: 4px 5px; font-variant-numeric: tabular-nums; }
+.dcel.x, .dcel.xo { color: var(--bg); }
+.dcel.o { color: var(--onkond); }
+.dcel.r, .dcel.u, .dcel.a { color: var(--text2); }
+.dcel.f { color: var(--text3); }
+.dcel.today { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--text); }
+.dleg { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12px; color: var(--text2); }
+.dleg span { display: flex; align-items: center; gap: 6px; }
+.dstats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0; }
+.dstats > div { padding: 16px 0 16px 20px; }
+.dstats > div + div { border-left: 1px solid var(--line); }
+.dstats .v { font-size: 30px; font-weight: 300; letter-spacing: -.035em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.dstats .s { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.dtr2 { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 15px; border-bottom: 1px solid var(--line); }
+.dtr2:last-child { border-bottom: 0; padding-bottom: 0; }
+.dtr2 b { font-weight: 500; font-variant-numeric: tabular-nums; width: 22px; text-align: right; }
+.dtr2 .tr { width: 110px; height: 3px; background: var(--fill2); }
+.dtr2 .tr i { display: block; height: 100%; background: var(--text); }
+.dscrim { position: absolute; inset: 0; background: rgba(0,0,0,.4); z-index: 22; }
+.dsheet { position: absolute; left: 0; right: 0; bottom: 0; top: 150px; background: var(--bg); border-radius: 12px 12px 0 0; z-index: 25; overflow: hidden; }
+.dshh { display: flex; justify-content: space-between; align-items: center; height: 54px; padding: 0 20px; font-size: 16px; border-bottom: 1px solid var(--line); }
+.dshh b { font-weight: 600; }
+.dtabs { display: flex; gap: 22px; padding: 0 20px; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; }
+.dtabs span { padding: 13px 0 11px; font-size: 15px; color: var(--text2); border-bottom: 2px solid transparent; }
+.dtabs .on { color: var(--text); font-weight: 600; border-color: var(--text); }
+.dthead { display: flex; font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--text2); padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.dthead span:first-child, .dsrow .sn { width: 48px; flex: none; }
+.dsrow { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.dsrow .sn { color: var(--text2); font-variant-numeric: tabular-nums; font-size: 15px; }
+.dsrow .sv { font-size: 22px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.dprimary { margin: 4px 20px 0; height: 50px; border-radius: 8px; background: var(--text); color: var(--bg); display: grid; place-items: center; font-weight: 600; font-size: 16px; }
+
+/* ---------- E: Stål (sharp cards, muted colour) ---------- */
+.E { --bg:#F5F6F8; --card:#FFFFFF; --border:#E3E6EA; --text:#0F1720; --text2:#5B6573; --text3:#A3ABB5; --sep:#E3E6EA; --line:#E3E6EA; --fill:#EEF0F3; --fill2:#DDE1E6; --segon:#FFFFFF;
+  --accent:#0F1720; --ontile:#FFFFFF; --hantel:#1F4E8C; --kond:#D9822B; --rest:#E6E8EC; --away:#A3ABB5; --good:#1E7A4E; --bar:rgba(255,255,255,.92); --tabi:#8A939F; }
+.E.dark { --bg:#0B0D10; --card:#15181D; --border:#252A31; --text:#F2F4F7; --text2:#97A0AC; --text3:#4A525C; --sep:#252A31; --line:#252A31; --fill:#1D2127; --fill2:#2A2F36; --segon:#3A4049;
+  --accent:#F2F4F7; --ontile:#0B0D10; --hantel:#6E9BDB; --kond:#F0A04B; --rest:#20242A; --away:#4A525C; --good:#4CC38A; --bar:rgba(11,13,16,.9); --tabi:#6B7480; }
+.E.p2 { --hantel:#2F5D50; --kond:#B8925A; }
+.E.p2.dark { --hantel:#6FA392; --kond:#D9B98A; }
+.E.p3 { --hantel:#3E4C59; --kond:#B5653A; }
+.E.p3.dark { --hantel:#9AAABB; --kond:#E08E60; }
+.enav { padding: 6px 20px 14px; display: flex; justify-content: space-between; align-items: flex-end; }
+.etl { font-size: 30px; font-weight: 650; letter-spacing: -.028em; line-height: 1.1; }
+.esub { font-size: 14px; color: var(--text2); margin-top: 3px; letter-spacing: -.005em; }
+.echev { display: flex; gap: 6px; margin-bottom: 2px; }
+.echev span { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--card); border-radius: 7px; display: grid; place-items: center; }
+.ecard { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin: 0 16px 10px; padding: 14px 16px; }
+.ehd { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text2); }
+.ehd .r { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 13px; }
+.ehd .mk { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.ebtn { margin-left: auto; display: flex; align-items: center; gap: 4px; text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 4px 10px 4px 7px; }
+.ebig { font-size: 42px; font-weight: 600; letter-spacing: -.035em; line-height: 1; font-variant-numeric: tabular-nums; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
+.ebig small { font-size: 17px; color: var(--text2); font-weight: 500; margin-left: 4px; letter-spacing: 0; }
+.ewrow { display: flex; align-items: center; margin-top: 12px; }
+.estep { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; height: 40px; flex: none; }
+.estep b { width: 46px; display: grid; place-items: center; }
+.estep i { width: 1px; height: 20px; background: var(--border); }
+.estep .v { width: 44px; text-align: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.emeta { display: flex; justify-content: space-between; font-size: 13px; color: var(--text2); margin-top: 8px; }
+.emeta b { color: var(--good); font-weight: 600; }
+.eseg { display: flex; background: var(--fill); border-radius: 8px; padding: 2px; margin: 12px 0 10px; }
+.eseg span { flex: 1; text-align: center; font-size: 14px; font-weight: 500; padding: 6px 0; border-radius: 6px; color: var(--text2); }
+.eseg .on { background: var(--segon); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 0 0 .5px rgba(0,0,0,.05); }
+.echips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.echip { height: 44px; border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 15px; font-weight: 500; }
+.echip .ic { color: var(--c); }
+.echip.on { background: var(--c); border-color: var(--c); color: var(--ontile); }
+.echip.on .ic { color: var(--ontile); }
+.echip .ck { margin-left: auto; }
+.eex { display: flex; align-items: center; padding: 11px 0; }
+.eex + .eex { border-top: 1px solid var(--border); }
+.eex:last-child { padding-bottom: 0; }
+.eex .n { font-size: 16px; font-weight: 500; }
+.eex .s { font-size: 13px; color: var(--text2); }
+.esets { display: flex; gap: 4px; }
+.esets span { min-width: 32px; height: 30px; padding: 0 6px; border: 1px solid var(--border); border-radius: 6px; display: grid; place-items: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.enote { font-size: 15px; margin-top: 8px; line-height: 1.4; }
+.eprog { display: flex; align-items: baseline; gap: 6px; margin-top: 10px; }
+.eprog .v { font-size: 36px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.eprog .u { color: var(--text2); font-size: 15px; }
+.ebar { display: flex; gap: 3px; margin-top: 12px; position: relative; }
+.ebar i { flex: 1; height: 6px; border-radius: 2px; }
+.ebar b { position: absolute; top: -4px; width: 1.5px; height: 14px; background: var(--text); }
+.eleg { display: flex; gap: 14px; margin-top: 10px; font-size: 13px; color: var(--text2); }
+.eleg span { display: flex; align-items: center; gap: 6px; }
+.eleg i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.eweek { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+.ewd .l { font-size: 11px; font-weight: 600; color: var(--text2); margin-bottom: 7px; letter-spacing: .04em; }
+.ewd.today .l { color: var(--text); }
+.etile { width: 40px; height: 40px; border-radius: 6px; margin: 0 auto; display: grid; place-items: center; color: var(--ontile); position: relative; overflow: hidden; }
+.etile.r { background: var(--rest); color: var(--text2); }
+.etile.f { box-shadow: inset 0 0 0 1px var(--border); }
+.ewd.today .etile { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--text); }
+.ewd .d { font-size: 13px; font-weight: 600; margin-top: 7px; font-variant-numeric: tabular-nums; }
+.ewd .w { font-size: 11px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.edl { display: flex; gap: 12px; align-items: center; padding: 10px 0; }
+.edl + .edl { border-top: 1px solid var(--border); }
+.edl .mini { width: 28px; height: 28px; border-radius: 5px; display: grid; place-items: center; color: var(--ontile); flex: none; position: relative; overflow: hidden; }
+.edl .t { font-size: 15px; font-weight: 500; }
+.edl .s { font-size: 12px; color: var(--text2); margin-top: 1px; }
+.edl .kg { font-size: 15px; font-variant-numeric: tabular-nums; }
+.ecalh, .ecalg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.ecalh span { font-size: 11px; font-weight: 600; color: var(--text2); padding: 2px 0 4px; letter-spacing: .04em; }
+.ecel { height: 42px; border-radius: 6px; display: grid; place-items: center; font-size: 15px; font-weight: 500; position: relative; overflow: hidden; font-variant-numeric: tabular-nums; }
+.ecel .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; }
+.ecel.x, .ecel.o, .ecel.xo { font-weight: 650; }
+.ecel.r { background: var(--rest); color: var(--text2); }
+.ecel.u { color: var(--text2); box-shadow: inset 0 0 0 1px var(--border); }
+.ecel.a { color: var(--text2); }
+.ecel.f { color: var(--text3); }
+.ecel.today { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--text); }
+.eleg2 { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 12px; color: var(--text2); }
+.eleg2 span { display: flex; align-items: center; gap: 5px; }
+.eleg2 i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.egrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 10px; }
+.egrid .ecard { margin: 0; }
+.estat .v { font-size: 28px; font-weight: 600; letter-spacing: -.03em; margin-top: 10px; line-height: 1; font-variant-numeric: tabular-nums; }
+.estat .v small { font-size: 14px; color: var(--text2); font-weight: 500; margin-left: 3px; letter-spacing: 0; }
+.estat .s { font-size: 12px; color: var(--text2); margin-top: 5px; }
+.ebars .row2 { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 15px; }
+.ebars .row2 .nm { width: 150px; }
+.ebars .tr { flex: 1; height: 4px; border-radius: 1px; background: var(--fill); overflow: hidden; }
+.ebars .tr i { display: block; height: 100%; background: var(--text); }
+.ebars .row2 .c { width: 20px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.escrim { position: absolute; inset: 0; background: rgba(0,0,0,.38); z-index: 22; }
+.esheet { position: absolute; left: 0; right: 0; bottom: 0; height: 590px; background: var(--bg); border-radius: 14px 14px 0 0; z-index: 25; padding: 8px 0 0; }
+.esheet .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--text3); margin: 0 auto 12px; }
+.esh { display: flex; align-items: center; justify-content: space-between; padding: 0 20px 14px; }
+.esh .t { font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
+.ex { width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border); display: grid; place-items: center; color: var(--text2); }
+.epick { display: flex; gap: 6px; padding: 0 20px 14px; overflow: hidden; white-space: nowrap; }
+.epick span { padding: 8px 13px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-size: 14px; font-weight: 500; flex: none; }
+.epick .on { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 600; }
+.eset { display: flex; align-items: center; padding: 9px 0; }
+.eset + .eset { border-top: 1px solid var(--border); }
+.eset .l { flex: 1; font-size: 16px; }
+.eset .l small { display: block; font-size: 12px; color: var(--text2); }
+.eaddset { margin: 6px 0 10px; padding: 9px; border: 1px dashed var(--text3); border-radius: 8px; text-align: center; font-weight: 600; font-size: 14px; }
+.esmeta { font-size: 13px; color: var(--text2); padding: 2px 32px 12px; }
+.eprimary { margin: 0 16px; height: 50px; border-radius: 8px; background: var(--text); color: var(--bg); font-weight: 600; font-size: 16px; display: grid; place-items: center; }
+
+/* ---------- F + G: user's blue / aqua / yellow palette, less information ---------- */
+.F, .G { --bg:#F7F8FB; --card:#FFFFFF; --border:#E3E6EF; --text:#13173D; --text2:#5D6283; --text3:#A7ABC4; --sep:#E3E6EF; --line:#E3E6EF; --fill:#EEF0F6; --fill2:#DCE0EB; --segon:#FFFFFF;
+  --accent:#2B338E; --onaccent:#FFFFFF; --today:#2B338E; --hantel:#4D6DD1; --ontile:#FFFFFF; --kond:#84D1D1; --kondink:#3A9C9C; --onkond:#13173D; --rest:#FCFCC6; --onrest:#8E8A45;
+  --away:#A7ABC4; --good:#2B338E; --bar:rgba(255,255,255,.92); --tabi:#8E93AD; --hero:#2B338E; --herosub:#A0E3E2; --yellow:#FCFCC6; letter-spacing:-.008em; }
+.F.dark, .G.dark { --bg:#0A0C1A; --card:#141730; --border:#262A4A; --text:#F1F2FA; --text2:#9EA3C6; --text3:#4C5178; --sep:#262A4A; --line:#262A4A; --fill:#1C2040; --fill2:#2A2F55; --segon:#353B66;
+  --accent:#FCFCC6; --onaccent:#13173D; --today:#FCFCC6; --hantel:#6F8CEB; --ontile:#FFFFFF; --kond:#84D1D1; --kondink:#84D1D1; --onkond:#0A0C1A; --rest:#34341F; --onrest:#FCFCC6;
+  --away:#4C5178; --good:#A0E3E2; --bar:rgba(10,12,26,.9); --tabi:#666C94; --hero:#1A1F5C; --herosub:#A0E3E2; --yellow:#FCFCC6; }
+.F .ewd.today .etile, .G .ewd.today .etile, .F .ecel.today, .G .ecel.today { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--today); }
+.F .ewd.today .l, .G .ewd.today .l { color: var(--text); font-weight: 700; }
+.F .eprimary, .G .eprimary, .F .epick .on, .G .epick .on { background: var(--accent); border-color: var(--accent); color: var(--onaccent); }
+.F .ecard, .G .ecard { margin-bottom: 12px; }
+.F .ehd, .G .ehd { letter-spacing: .07em; }
+.F .etile.r, .G .etile.r { background: var(--rest); color: var(--onrest); }
+.F .ecel.r, .G .ecel.r { background: color-mix(in srgb, var(--rest) 55%, transparent); color: var(--text2); }
+.fw { font-size: 12px; font-weight: 600; margin-top: 7px; font-variant-numeric: tabular-nums; }
+.fprog { display: flex; align-items: baseline; gap: 6px; }
+.fprog .v { font-size: 34px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.fprog .u { color: var(--text2); font-size: 15px; }
+.fbar { height: 6px; border-radius: 3px; background: var(--fill); margin-top: 14px; overflow: hidden; }
+.fbar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.fdl { display: flex; gap: 14px; padding: 11px 0; font-size: 15px; align-items: baseline; }
+.fdl + .fdl { border-top: 1px solid var(--border); }
+.fdl .d { width: 34px; flex: none; color: var(--text2); font-weight: 600; font-size: 13px; }
+.fstats { display: grid; grid-template-columns: repeat(3, 1fr); }
+.fstats > div + div { border-left: 1px solid var(--border); padding-left: 14px; }
+.fstats .v { font-size: 26px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.fstats .s { font-size: 12px; color: var(--text2); margin-top: 6px; }
+.fex { display: flex; padding: 9px 0; font-size: 15px; }
+.fex + .fex { border-top: 1px solid var(--border); }
+.fex b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ghero { background: var(--hero); color: #fff; padding-bottom: 24px; }
+.gin { padding: 6px 20px 0; }
+.ghr { display: flex; justify-content: space-between; align-items: flex-end; }
+.gtl { font-size: 30px; font-weight: 650; letter-spacing: -.028em; line-height: 1.1; }
+.gk { font-size: 14px; color: var(--herosub); margin-top: 3px; }
+.glab { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--herosub); margin-top: 24px; }
+.gwrow { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.gbig { font-size: 60px; font-weight: 600; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
+.gbig small { font-size: 20px; font-weight: 500; color: var(--herosub); margin-left: 5px; letter-spacing: 0; }
+.gbtn, .gchev span { width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,.14); display: grid; place-items: center; color: #fff; flex: none; }
+.gchev { display: flex; gap: 6px; }
+.gchev span { width: 32px; height: 32px; border-radius: 7px; }
+.gbar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); margin-top: 14px; overflow: hidden; }
+.gbar i { display: block; height: 100%; background: var(--yellow); border-radius: 3px; }
+.gstats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 22px; }
+.gstats > div + div { border-left: 1px solid rgba(255,255,255,.2); padding-left: 14px; }
+.gstats .v { font-size: 30px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.gstats .s { font-size: 12px; color: var(--herosub); margin-top: 6px; }
+.gbody { padding-top: 14px; }
+.gmini { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; flex: none; }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <h1>Pick a look for the training app <span class="muted" style="font-weight:500">· round 3</span></h1>
+  <p class="lead">E with Forest &amp; sand stays as the reference. F and G use your color palette and show less: each fact appears only once per screen (different screens may repeat it). Same four screens and sample data. Scroll sideways to see all screens, and scroll inside a phone for the rest. (Earlier rounds: <code>mockups-v1.html</code>, <code>mockups-v2.html</code>.)</p>
+
+  <div class="controls">
+    <div><label>Mode</label><span class="seg-page" id="modeSeg"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></span></div>
+    <div><label>Size</label><span class="seg-page" id="sizeSeg"><button data-z=".56">S</button><button data-z=".72">M</button><button data-z="1">L (real size)</button></span></div>
+  </div>
+
+  <div class="rec">
+    <p><b>How your colors are used (F and G):</b> royal blue <code>#4D6DD1</code> = Hantelträning, aqua <code>#84D1D1</code> = Kondition, pale yellow <code>#FCFCC6</code> = rest days, deep indigo <code>#2B338E</code> = buttons, today and G's header, light aqua <code>#A0E3E2</code> = small text on the header. In dark mode the buttons turn pale yellow.</p>
+    <p><b>My recommendation: F, "Klar".</b> It is E as you liked it, with your colors and roughly a third less text on Vecka and Månad. G is the same with a bolder blue header; its "tap a day to see it" idea on Vecka can also go into F.</p>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<div class="wrap mix">
+  <div class="rec">
+    <p><b>How to answer</b></p>
+    <ul>
+      <li>Pick F or G, or a mix such as "F, but Vecka from G".</li>
+      <li>Say anything you'd change: colors, sizes, what should be on a screen, what's missing.</li>
+      <li>Fonts: on your iPhone the app uses Apple's own font (SF Pro; B uses its rounded version for numbers). On Windows you see a similar font instead, so it will look a little crisper on the phone.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+/* ---------- sample data (made up) ---------- */
+const WEEK = [
+  { d:'Mån', n:14, t:'xo', w:'86,9', info:'Pull-ups 6·5·5 · Cykling 30 min, 132 W' },
+  { d:'Tis', n:15, t:'r',  w:'86,6', info:'Vilodag' },
+  { d:'Ons', n:16, t:'o',  w:'86,7', info:'Cykling 35 min, 135 W' },
+  { d:'Tor', n:17, t:'x',  w:'86,4', info:'Pull-ups 6·6·5 · Armhävningar · Planka', today:true },
+  { d:'Fre', n:18, t:'f' }, { d:'Lör', n:19, t:'f' }, { d:'Sön', n:20, t:'f' }
+];
+const MONTH = {1:'x',2:'r',3:'o',4:'x',5:'a',6:'a',7:'x',8:'o',9:'r',10:'xo',11:'u',12:'o',13:'r',14:'xo',15:'r',16:'o',17:'x'};
+const WTS = [87.8,87.9,87.6,87.5,null,null,87.4,87.2,87.3,87.0,null,86.9,87.0,86.9,86.6,86.7,86.4]; // 1–17 dec
+const WD = ['M','T','O','T','F','L','S'];
+const TYPE_LABEL = { x:'Hantelträning', o:'Kondition', xo:'Hantel + Kondition', r:'Vila', a:'Borta', u:'Ej loggad', f:'' };
+
+/* ---------- icons ---------- */
+const I = {
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  week:'<rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M7.5 9v6.5M10.5 9v6.5M13.5 9v6.5M16.5 9v6.5"/>',
+  cal:'<rect x="3" y="4.5" width="18" height="16" rx="3.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01" stroke-width="2.6"/>',
+  chart:'<path d="M3 17.5l5.5-5.5 4 3.5L20 8"/><path d="M15 8h5v5"/>',
+  bars:'<path d="M6 20v-8M12 20V5M18 20v-5"/>',
+  dumbbell:'<path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/>',
+  bike:'<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16l3.5-7h6l3.5 7M9 9l3.5 7M12.5 16l2.5-7M7.5 6h3M15 9l-1-3h2.5"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+  bag:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/>',
+  scale:'<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 10a5 5 0 0 1 8 0M12 10l1.6-2.2"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+  chevR:'<path d="M9 5l7 7-7 7"/>', chevL:'<path d="M15 5l-7 7 7 7"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  plusCircle:'<circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none"/><path d="M12 7.5v9M7.5 12h9" stroke="var(--card,#fff)" stroke-width="2.2"/>',
+  pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/>', note:'<path d="M6 3.5h8l4 4v13H6z"/><path d="M9 12h6M9 16h4"/>',
+  flame:'<path d="M12 21c-4 0-6.5-2.6-6.5-6 0-3.5 3-5.5 3.5-9 2 1 3 3 3 4.5 1-1 1.5-2 1.5-3.5 2.5 1.8 4.5 4.6 4.5 8 0 3.4-2.5 6-6 6z"/>'
+};
+const ic = (n, s = 20, w = 2) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+
+/* ---------- shared phone parts ---------- */
+const statusBar = () => `<div class="status"><span>9:41</span><span class="sicons">
+  <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+  <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.3c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 8 .6 10.2 10.2 0 0 0 .8 3.5L2 4.7a8.5 8.5 0 0 1 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2A6.8 6.8 0 0 0 8 4a6.8 6.8 0 0 0-4.8 1.9l1.2 1.2c1-.9 2.2-1.4 3.6-1.4zM8 9l2.2-2.2a3.2 3.2 0 0 0-4.4 0z"/></svg>
+  <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2.5" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".45"/></svg>
+</span></div>`;
+const TABS = [['Idag','sun'],['Vecka','week'],['Månad','cal'],['Framsteg','chart'],['År','bars']];
+const tabBar = (active) => `<nav class="tabbar">${TABS.map(([l,i]) => `<div class="tab ${l===active?'on':''}">${ic(i,25,l===active?2.2:1.8)}<span>${l}</span></div>`).join('')}</nav>`;
+
+function rolling(arr){ return arr.map((_,i)=>{ const s=arr.slice(Math.max(0,i-6),i+1).filter(v=>v!=null); return s.reduce((a,b)=>a+b,0)/s.length; }); }
+
+/* line chart: daily weights (dots/thin) + 7-day average (thick) */
+function weightChart({ w, h, line='var(--accent)', daily='var(--text3)', grid='var(--sep)', fill=false, labels=true, id }) {
+  const min = 86.0, max = 88.2, pl = labels ? 30 : 6, pr = 6, pt = 8, pb = labels ? 22 : 6, n = WTS.length;
+  const x = i => pl + i * (w - pl - pr) / (n - 1), y = v => pt + (max - v) / (max - min) * (h - pt - pb);
+  const avg = rolling(WTS);
+  const avgPts = avg.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const dPts = WTS.map((v,i)=>v==null?null:`${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(' ');
+  let g = '';
+  if (labels) [86.5,87.0,87.5,88.0].forEach(v => { g += `<line x1="${pl}" x2="${w-pr}" y1="${y(v)}" y2="${y(v)}" style="stroke:${grid}" stroke-width=".6" stroke-dasharray="2 3"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="10" style="fill:var(--text2)">${String(v).replace('.',',')}</text>`; });
+  if (labels) [[0,'1 dec'],[6,'7'],[13,'14'],[16,'17']].forEach(([i,t]) => g += `<text x="${x(i)}" y="${h-5}" text-anchor="middle" font-size="10" style="fill:var(--text2)">${t}</text>`);
+  const area = fill ? `<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${line};stop-opacity:.35"/><stop offset="1" style="stop-color:${line};stop-opacity:0"/></linearGradient></defs><polygon points="${x(0)},${h-pb} ${avgPts} ${x(n-1)},${h-pb}" fill="url(#${id})"/>` : '';
+  const dots = WTS.map((v,i)=>v==null?'':`<circle cx="${x(i)}" cy="${y(v)}" r="2.6" style="fill:${daily}"/>`).join('');
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block">${g}${area}<polyline points="${dPts}" fill="none" style="stroke:${daily}" stroke-width="1"/>${dots}<polyline points="${avgPts}" fill="none" style="stroke:${line}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function spark(vals, w, h, color, sw = 2) {
+  const v = vals.filter(x=>x!=null), min = Math.min(...v) - .1, max = Math.max(...v) + .1;
+  const pts = vals.map((val,i)=> val==null?null:`${(3 + i*(w-6)/(vals.length-1)).toFixed(1)},${(3 + (max-val)/(max-min)*(h-6)).toFixed(1)}`).filter(Boolean);
+  const last = pts[pts.length-1].split(',');
+  return `<svg width="${w}" height="${h}" style="display:block;overflow:visible"><polyline points="${pts.join(' ')}" fill="none" style="stroke:${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="3.5" style="fill:${color}"/></svg>`;
+}
+function ring(size, stroke, frac, color, track = .22) {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, cx = size / 2;
+  const base = `<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" style="stroke:${color};opacity:${track}" stroke-width="${stroke}"/>`;
+  const main = `<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" style="stroke:${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${Math.min(frac,1)*c} ${c}" transform="rotate(-90 ${cx} ${cx})"/>`;
+  const over = frac > 1 ? `<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" style="stroke:${color};filter:drop-shadow(0 0 3px rgba(0,0,0,.55))" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${(frac-1)*c} ${c}" transform="rotate(-90 ${cx} ${cx})"/>` : '';
+  return `<svg width="${size}" height="${size}" style="display:block">${base}${main}${over}</svg>`;
+}
+function calCells(render) {
+  let h = render(null); // 1 Dec 2026 is a Tuesday
+  for (let d = 1; d <= 31; d++) h += render(d, d <= 17 ? MONTH[d] : 'f', d === 17);
+  for (let i = 0; i < 3; i++) h += render(null);
+  return h;
+}
+const split = (a, b) => `linear-gradient(135deg, ${a} 50%, ${b} 50%)`;
+const tint = (c, p) => `color-mix(in srgb, ${c} ${p}%, transparent)`;
+const EXS = [
+  { n:'Pull-ups', s:'utan band', sets:['6','6','5'], c:'var(--hantel)', i:'dumbbell' },
+  { n:'Armhävningar', s:'full', sets:['12','12','10'], c:'var(--hantel)', i:'dumbbell' },
+  { n:'Planka', s:'på underarmarna', sets:['60 s','45 s'], c:'var(--hantel)', i:'dumbbell' }
+];
+
+/* ======================================================================
+   A · LUGN  (iOS Settings-like)
+   ====================================================================== */
+const aDots = t => ({ x:'<i class="adot" style="background:var(--hantel)"></i>', o:'<i class="adot" style="background:var(--kond)"></i>',
+  xo:'<i class="adot" style="background:var(--hantel)"></i><i class="adot" style="background:var(--kond)"></i>',
+  r:'<i class="adot ring"></i>', a:'<i class="adash"></i>', u:'', f:'' })[t];
+const aNav = (t, s, chev) => `<div class="anav"><div class="tl"><div class="atl">${t}</div>${chev?`<div class="achev">${ic('chevL',22,2.4)}${ic('chevR',22,2.4)}</div>`:''}</div><div class="asub">${s}</div></div>`;
+const A = {
+  idag: () => `${aNav('Idag','Torsdag 17 december · vecka 51')}
+    <div class="gh">Vikt</div>
+    <div class="grp"><div class="row ins"><span class="sq" style="background:var(--accent)">${ic('scale',18)}</span><span class="grow">Morgonvikt</span><span class="aval">86,4 kg</span><span class="stp"><b>${ic('minus',17,2.2)}</b><i></i><b>${ic('plus',17,2.2)}</b></span></div></div>
+    <div class="gf">Igår 86,7 kg · 7-dagarssnitt 86,7 kg</div>
+    <div class="gh">Dagen</div>
+    <div class="grp">
+      <div class="row"><div class="seg grow"><span class="on">Träning</span><span>Vila</span><span>Borta</span></div></div>
+      <div class="row ins"><span class="sq" style="background:var(--hantel)">${ic('dumbbell',18,2.2)}</span><span class="grow">Hantelträning</span><span class="sw on" style="--on:var(--hantel)"></span></div>
+      <div class="row ins"><span class="sq" style="background:var(--kond)">${ic('bike',18,1.9)}</span><span class="grow">Kondition</span><span class="sw"></span></div>
+    </div>
+    <div class="gh">Övningar</div>
+    <div class="grp">
+      ${EXS.map(e=>`<div class="row two"><div class="grow"><div>${e.n}</div><div class="s2">${e.sets.join(' · ')}${e.n==='Planka'?'':' reps'} · ${e.s}</div></div><span class="chev">${ic('chevR',15,2.6)}</span></div>`).join('')}
+      <div class="row acc">${ic('plusCircle',22)}<span class="grow">Lägg till övning</span></div>
+    </div>
+    <div class="gh">Anteckning</div>
+    <div class="grp"><div class="row two"><div class="grow">Kändes starkt idag, sista setet tungt.</div></div></div>`,
+
+  sheet: () => `<div class="asheet"><div class="ashh"><span class="grab"></span><span class="t">Avbryt</span><span>Pull-ups</span><span class="t b">Klar</span></div>
+    <div class="gh" style="padding-top:6px">Variant</div>
+    <div class="grp"><div class="row"><span class="grow">Med gummiband</span><span class="sw"></span></div></div>
+    <div class="gh">Set</div>
+    <div class="grp">
+      ${[['1','6'],['2','6'],['3','5']].map(([s,r])=>`<div class="row"><span class="grow">Set ${s}</span><span class="anum">${r} reps</span><span class="stp"><b>${ic('minus',17,2.2)}</b><i></i><b>${ic('plus',17,2.2)}</b></span></div>`).join('')}
+      <div class="row acc">${ic('plusCircle',22)}<span class="grow">Lägg till set</span></div>
+    </div>
+    <div class="gf">Förra gången (14 dec): 6 · 5 · 5 reps</div>
+    <div class="gh">Anteckning</div>
+    <div class="grp"><div class="row"><span class="grow" style="color:var(--text3)">Valfri</span></div></div>
+    <div class="gh">Övning</div>
+    <div class="grp"><div class="row"><span class="grow">Byt övning</span><span class="anum">Pull-ups</span><span class="chev">${ic('chevR',15,2.6)}</span></div></div>
+  </div>`,
+
+  vecka: () => `${aNav('Vecka 51','14–20 december · träningsvecka 36',true)}
+    <div class="gh">Veckomål</div>
+    <div class="grp">
+      <div class="row"><span class="grow">Pass denna vecka</span><span class="aval">4 av 3</span></div>
+      <div class="row"><div class="abar grow"><i style="width:100%"></i></div><span class="ok">${ic('check',16,3)}Klart</span></div>
+    </div>
+    <div class="gf">Hantelträning 2 · Kondition 2 · snittvikt 86,7 kg</div>
+    <div class="gh">Dagar</div>
+    <div class="grp">${WEEK.map(d=>`<div class="row two"><span class="aday ${d.today?'today':''}"><small>${d.d}</small>${d.n}</span>
+        <div class="grow">${d.t==='f'?'<div class="future">—</div>':`<div class="adots">${aDots(d.t)}<span>${TYPE_LABEL[d.t]}${d.today?' · idag':''}</span></div><div class="s2">${d.info}</div>`}</div>
+        ${d.w?`<span class="aw">${d.w}</span>`:''}</div>`).join('')}</div>
+    <div class="gh">Veckoanteckning</div>
+    <div class="grp"><div class="row two"><div class="grow">Bra vecka trots julstressen. Cyklade 35 min i 135 W på onsdagen.</div></div></div>`,
+
+  manad: () => `${aNav('December','2026',true)}
+    <div class="grp acal" style="margin-top:8px">
+      <div class="acalh">${WD.map(d=>`<span>${d}</span>`).join('')}</div>
+      <div class="acalg">${calCells((d,t,today)=> d==null?'<div></div>':`<div class="acel ${t} ${today?'today':''}"><span class="n">${d}</span><span class="m">${aDots(t)}</span></div>`)}</div>
+      <div class="aleg"><span>${aDots('x')}Hantel</span><span>${aDots('o')}Kondition</span><span>${aDots('r')}Vila</span><span>${aDots('a')}Borta</span></div>
+    </div>
+    <div class="gh">Pass</div>
+    <div class="grp">
+      <div class="row"><span class="grow">Totalt</span><span class="anum">+2 mot nov</span><span class="aval">12</span></div>
+      <div class="row ins"><span class="sq" style="background:var(--hantel)">${ic('dumbbell',18,2.2)}</span><span class="grow">Hantelträning</span><span class="aval">6</span></div>
+      <div class="row ins"><span class="sq" style="background:var(--kond)">${ic('bike',18,1.9)}</span><span class="grow">Kondition</span><span class="aval">6</span></div>
+    </div>
+    <div class="gh">Vikt</div>
+    <div class="grp">
+      <div class="row"><span class="grow">Snitt</span><span class="aval">87,2 kg</span></div>
+      <div class="row"><span class="grow">Förändring</span><span class="aval" style="color:var(--good)">−1,4 kg</span></div>
+      <div class="row two">${weightChart({w:326,h:130,id:'a1'})}</div>
+    </div>
+    <div class="gf">November: snitt 88,3 kg, 10 pass</div>
+    <div class="gh">Övningar</div>
+    <div class="grp">${[['Pull-ups',6],['Cykling',6],['Armhävningar',5],['Planka',3],['Bulgarian split squats',2]].map(([n,c])=>`<div class="row"><span class="grow">${n}</span><span class="anum">${c} ggr</span></div>`).join('')}</div>`
+};
+
+/* ======================================================================
+   B · KRAFT  (Fitness-like)
+   ====================================================================== */
+const bFill = t => ({ x:'var(--hantel)', o:'var(--kond)', xo:split('var(--hantel)','var(--kond)'), r:'var(--rest)', a:'', u:'', f:'' })[t];
+const bIcon = (t, s = 18) => ({ x:ic('dumbbell',s,2.4), o:ic('bike',s,2.1), xo:ic('plus',s,2.8), r:ic('moon',s-2,2.2), a:ic('bag',s-2,2), f:'', u:'' })[t];
+const B = {
+  idag: () => `<div class="bhead"><div><div class="bkick">Torsdag 17 dec</div><div class="btl">Idag</div></div><div class="bkick" style="color:var(--text2);display:flex;gap:4px;align-items:center">${ic('flame',16,2.2)}3 v i rad</div></div>
+    <div class="bcard"><div class="blab">Morgonvikt</div>
+      <div class="bbig"><span class="rnd" style="font-size:82px;line-height:.95">86,4</span><span class="bunit">kg</span><span class="bdelta">▼ 0,3</span></div>
+      <div class="ruler"><div class="ticks"></div><span class="lbl" style="left:51px">85,5</span><span class="lbl" style="left:111px">86,0</span><span class="lbl" style="left:171px">86,5</span><span class="lbl" style="left:231px">87,0</span><span class="lbl" style="left:291px">87,5</span><span class="mark"></span></div>
+    </div>
+    <div class="bpills"><span class="on">Träning</span><span>Vila</span><span>Borta</span></div>
+    <div class="btiles">
+      <div class="btile on" style="--c:var(--hantel)"><span class="bic">${ic('dumbbell',22,2.4)}</span><span class="bchk">${ic('check',15,3.2)}</span><div><div class="btn">Hantelträning</div><div class="bts">Loggad idag</div></div></div>
+      <div class="btile" style="--c:var(--kond)"><span class="bic">${ic('bike',22,2.1)}</span><div><div class="btn">Kondition</div><div class="bts">Tryck för att lägga till</div></div></div>
+    </div>
+    <div class="bsec"><span class="blab">Övningar</span></div>
+    ${EXS.map(e=>`<div class="bcard" style="--c:${e.c}"><div class="blab" style="color:var(--text)">${e.n} <span style="color:var(--text2)">· ${e.s}</span></div><div class="bchips">${e.sets.map(s=>`<span class="bchip rnd">${s.replace(' s','<small>s</small>')}</span>`).join('')}<span class="bchip add">${ic('plus',22,2.6)}</span></div></div>`).join('')}
+    <div class="bbtn">${ic('plus',20,3)}Övning</div>
+    <div class="bcard"><div class="blab">Anteckning</div><div class="bnote">Kändes starkt idag, sista setet tungt.</div></div>`,
+
+  sheet: () => `<div class="bsheet-top"><span class="bx">${ic('x',16,2.6)}</span><span class="bkick">Set 3 av 3</span><span style="width:34px"></span></div>
+    <div style="text-align:center;margin-top:14px"><div class="btl">Pull-ups</div><div style="color:var(--text2);font-weight:600;font-size:15px;margin-top:2px">Förra gången: 6 · 5 · 5</div></div>
+    <div class="bstep"><span class="bround">${ic('minus',30,3)}</span>
+      <div style="text-align:center"><div class="rnd" style="font-size:150px;line-height:1">5</div><div class="blab" style="margin-top:-2px">reps</div></div>
+      <span class="bround p">${ic('plus',30,3)}</span></div>
+    <div class="bsetrow"><span class="bchip rnd">6</span><span class="bchip rnd">6</span><span class="bchip rnd cur">5</span></div>
+    <div class="btoggle"><span>Gummiband</span><span class="sw"></span></div>
+    <div class="bbtn" style="margin-top:22px">${ic('check',20,3)}Spara set</div>
+    <div style="text-align:center;font-weight:700;color:var(--text2);font-size:16px">Klar med övningen</div>`,
+
+  vecka: () => `<div class="bhead"><div><div class="bkick">14–20 dec · träningsvecka 36</div><div class="btl">Vecka 51</div></div></div>
+    <div class="bcard"><div class="bring-wrap">
+      <div style="position:relative">${ring(156,22,4/3,'var(--accent)')}<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><div class="rnd" style="font-size:46px;line-height:1">4<span style="font-size:24px;color:var(--text2)">/3</span></div><div class="blab" style="font-size:11px">pass</div></div></div></div>
+      <div class="bstats">
+        <div class="bstat"><div class="blab">Hantel</div><div class="v rnd" style="color:var(--hantel)">2</div></div>
+        <div class="bstat"><div class="blab">Kondition</div><div class="v rnd" style="color:var(--kond)">2</div></div>
+        <div class="bstat"><div class="blab">Snittvikt</div><div class="v rnd">86,7</div></div>
+      </div></div>
+      <div class="bdays">${WEEK.map((d,i)=>`<div class="bday ${d.today?'today':''}"><div class="l">${WD[i]}</div><div class="bcirc" style="${d.t==='f'?'box-shadow:inset 0 0 0 2px var(--text3)':`background:${bFill(d.t)}`};${d.t==='r'?'color:var(--text2)':''}">${bIcon(d.t)}</div><div class="w">${d.w||'·'}</div></div>`).join('')}</div>
+    </div>
+    <div class="bsec"><span class="blab">Dagar</span></div>
+    <div class="bcard" style="padding-top:6px;padding-bottom:6px">${WEEK.filter(d=>d.t!=='f').map(d=>`<div class="bdl"><span class="bar" style="background:${bFill(d.t)}"></span><span class="d">${d.d} ${d.n}</span><div class="grow"><div class="t">${TYPE_LABEL[d.t]}</div><div class="s">${d.info}</div></div><span class="kg rnd">${d.w}</span></div>`).join('')}</div>
+    <div class="bcard"><div class="blab">Veckoanteckning</div><div class="bnote">Bra vecka trots julstressen. Cyklade 35 min i 135 W på onsdagen.</div></div>`,
+
+  manad: () => `<div class="bhead"><div><div class="bkick">2026</div><div class="btl">December</div></div><div style="display:flex;gap:8px;margin-bottom:4px"><span class="bx">${ic('chevL',16,2.8)}</span><span class="bx">${ic('chevR',16,2.8)}</span></div></div>
+    <div class="bgrid2">
+      <div class="bcard"><div class="blab">Pass</div><div class="rnd" style="font-size:52px;line-height:1.05">12</div><div style="color:var(--good);font-weight:700;font-size:14px">+2 mot nov</div></div>
+      <div class="bcard"><div class="blab">Vikt</div><div class="rnd" style="font-size:52px;line-height:1.05;color:var(--good)">−1,4</div><div style="color:var(--text2);font-weight:700;font-size:14px">snitt 87,2 kg</div></div>
+    </div>
+    <div class="bcard">
+      <div class="bcalh">${WD.map(d=>`<span>${d}</span>`).join('')}</div>
+      <div class="bcalg">${calCells((d,t,today)=> d==null?'<div></div>':`<div class="bcel ${t} ${today?'today':''} ${t==='a'?'hatch':''}" style="${['x','o','xo'].includes(t)?`background:${bFill(t)}`:''}">${d}</div>`)}</div>
+      <div class="bleg"><span><i style="background:var(--hantel)"></i>Hantel</span><span><i style="background:var(--kond)"></i>Kondition</span><span><i style="background:${split('var(--hantel)','var(--kond)')}"></i>Båda</span><span><i style="background:var(--rest)"></i>Vila</span><span><i class="hatch"></i>Borta</span></div>
+    </div>
+    <div class="bcard"><div class="blab">Pass per typ</div>
+      <div class="bbarrow"><span class="lb">Hantel</span><span class="tr"><i style="width:50%;background:var(--hantel)"></i></span><span class="n rnd">6</span></div>
+      <div class="bbarrow"><span class="lb">Kondition</span><span class="tr"><i style="width:50%;background:var(--kond)"></i></span><span class="n rnd">6</span></div>
+    </div>
+    <div class="bcard"><div class="blab" style="margin-bottom:6px">Vikt · 7-dagarssnitt</div>${weightChart({w:318,h:150,line:'var(--accent)',fill:true,id:'b1'})}</div>
+    <div class="bcard"><div class="blab">Övningar</div><div class="bchips" style="flex-wrap:wrap">${[['6','Pull-ups'],['6','Cykling'],['5','Armhävn.'],['3','Planka'],['2','Split sq.']].map(([n,l])=>`<div style="text-align:center;width:58px"><div class="rnd" style="font-size:28px">${n}</div><div style="font-size:11px;font-weight:700;color:var(--text2)">${l}</div></div>`).join('')}</div></div>`
+};
+
+/* ======================================================================
+   C · BALANS  (Health-like)
+   ====================================================================== */
+const cTile = t => ({ x:'background:var(--hantel)', o:'background:var(--kond)', xo:`background:${split('var(--hantel)','var(--kond)')}` })[t] || '';
+const cIcon = (t, s = 19) => ({ x:ic('dumbbell',s,2.4), o:ic('bike',s,2.1), xo:`<span style="position:absolute;left:${s>16?4:2}px;top:${s>16?4:2}px">${ic('dumbbell',s>16?14:11,2.6)}</span><span style="position:absolute;right:${s>16?4:2}px;bottom:${s>16?4:2}px">${ic('bike',s>16?14:11,2.4)}</span>`, r:ic('moon',s-3,2.2), a:ic('bag',s-3,2), f:'', u:'' })[t];
+const cCalBg = t => ({ x:`background:${tint('var(--hantel)',20)};color:var(--hantel)`, o:`background:${tint('var(--kond)',20)};color:var(--kond)`,
+  xo:`background:${split(tint('var(--hantel)',32), tint('var(--kond)',32))}` })[t] || '';
+const C = {
+  idag: () => `<div class="cnav"><div><div class="ctl">Idag</div><div class="csub">Torsdag 17 december</div></div><span class="cpill">Vecka 51</span></div>
+    <div class="ccard">
+      <div class="chd">${ic('scale',18,2.2)}Vikt<span class="r">Igår 86,7</span></div>
+      <div class="cwrow"><span class="cbig grow">86,4<small>kg</small></span><span class="cbtn">${ic('minus',20,2.6)}</span><span class="cbtn">${ic('plus',20,2.6)}</span></div>
+      <div style="margin-top:12px">${spark([87.0,null,86.9,87.0,86.9,86.6,86.7,86.4],326,40,'var(--accent)',2.2)}</div>
+      <div class="cmeta"><span><b>−0,3 kg</b> sedan igår</span><span>7-dagarssnitt 86,7</span></div>
+    </div>
+    <div class="ccard">
+      <div class="chd">${ic('flame',18,2.2)}Dagens pass</div>
+      <div class="cseg"><span class="on">Träning</span><span>Vila</span><span>Borta</span></div>
+      <div class="cchips"><span class="cchip on" style="--c:var(--hantel)">${ic('dumbbell',18,2.4)}Hantelträning${ic('check',16,3)}</span><span class="cchip" style="--c:var(--kond)">${ic('bike',18,2.1)}Kondition</span></div>
+    </div>
+    <div class="ccard">
+      <div class="chd">${ic('dumbbell',18,2.4)}Övningar<span class="btnc">${ic('plus',16,2.8)}Lägg till</span></div>
+      ${EXS.map(e=>`<div class="cex"><span class="cexi" style="--c:${e.c}">${ic(e.i,18,2.4)}</span><div class="grow"><div class="n">${e.n}</div><div class="s">${e.s}</div></div><div class="csets">${e.sets.map(s=>`<span>${s}</span>`).join('')}</div></div>`).join('')}
+    </div>
+    <div class="ccard"><div class="chd">${ic('note',18,2.1)}Anteckning</div><div class="cnote">Kändes starkt idag, sista setet tungt.</div></div>`,
+
+  sheet: () => `<div class="cscrim"></div><div class="csheet"><div class="grab"></div>
+    <div class="csh"><span class="t">Lägg till övning</span><span class="cx">${ic('x',14,2.8)}</span></div>
+    <div class="cpick"><span class="on">Pull-ups</span><span>Armhävningar</span><span>Planka</span><span>Split squats</span><span>Cykling</span></div>
+    <div class="ccard" style="padding-top:6px;padding-bottom:6px">
+      ${[['1','6'],['2','6'],['3','5']].map(([s,r])=>`<div class="cset"><span class="l">Set ${s}<small>reps</small></span><div class="cstepper"><span class="b">${ic('minus',18,2.6)}</span><span class="v">${r}</span><span class="b">${ic('plus',18,2.6)}</span></div></div>`).join('')}
+      <div class="caddset" style="margin-bottom:8px">+ Lägg till set</div>
+    </div>
+    <div class="ccard" style="display:flex;align-items:center;padding-top:10px;padding-bottom:10px"><span class="grow">Med gummiband</span><span class="sw" style="--fill2:var(--fill)"></span></div>
+    <div style="font-size:13px;color:var(--text2);padding:0 32px 12px">Förra gången (14 dec): 6 · 5 · 5</div>
+    <div class="cprimary">Spara</div>
+  </div>`,
+
+  vecka: () => `<div class="cnav"><div><div class="ctl">Vecka 51</div><div class="csub">14–20 dec · träningsvecka 36</div></div><div class="cchev"><span>${ic('chevL',16,2.6)}</span><span>${ic('chevR',16,2.6)}</span></div></div>
+    <div class="ccard"><div class="cprog">
+      <div style="position:relative">${ring(64,9,4/3,'var(--accent)',.18)}<div style="position:absolute;inset:0;display:grid;place-items:center;color:var(--accent)">${ic('check',22,3)}</div></div>
+      <div><div class="t">4 av 3 pass</div><div class="s">Veckomålet är nått</div><div class="cleg"><span><i style="background:var(--hantel)"></i>Hantel 2</span><span><i style="background:var(--kond)"></i>Kondition 2</span></div></div>
+    </div></div>
+    <div class="ccard"><div class="cweek">${WEEK.map((d,i)=>`<div class="cwd ${d.today?'today':''}"><div class="l">${WD[i]}</div><div class="ctile ${d.t}" style="${cTile(d.t)}">${cIcon(d.t)}</div><div class="d">${d.n}</div><div class="w">${d.w||'&nbsp;'}</div></div>`).join('')}</div></div>
+    <div class="ccard" style="padding-top:6px;padding-bottom:6px">${WEEK.filter(d=>d.t!=='f').map(d=>`<div class="cdl"><span class="mini ${d.t==='r'?'r':''}" style="${cTile(d.t)}${d.t==='r'?'background:var(--rest);color:var(--text2)':''}">${cIcon(d.t,15)}</span><div class="grow"><div class="t">${{Mån:'Måndag',Tis:'Tisdag',Ons:'Onsdag',Tor:'Torsdag'}[d.d]} ${d.n}${d.today?' · idag':''}</div><div class="s">${TYPE_LABEL[d.t]}${d.t==='r'?'':' · '+d.info}</div></div><span class="kg">${d.w} kg</span></div>`).join('')}</div>
+    <div class="ccard"><div class="chd">${ic('scale',18,2.2)}Vikt<span class="r">snitt 86,7 kg</span></div><div style="margin-top:10px">${spark([86.9,86.6,86.7,86.4],326,44,'var(--accent)',2.4)}</div></div>
+    <div class="ccard"><div class="chd">${ic('note',18,2.1)}Veckoanteckning</div><div class="cnote">Bra vecka trots julstressen. Cyklade 35 min i 135 W på onsdagen.</div></div>`,
+
+  manad: () => `<div class="cnav"><div><div class="ctl">December</div><div class="csub">2026</div></div><div class="cchev"><span>${ic('chevL',16,2.6)}</span><span>${ic('chevR',16,2.6)}</span></div></div>
+    <div class="ccard">
+      <div class="ccalh">${WD.map(d=>`<span>${d}</span>`).join('')}</div>
+      <div class="ccalg">${calCells((d,t,today)=> d==null?'<div></div>':`<div class="ccel ${t} ${today?'today':''}" style="${cCalBg(t)}${t==='a'?';background:repeating-linear-gradient(135deg, var(--fill) 0 3px, transparent 3px 7px)':''}">${d}</div>`)}</div>
+      <div class="cleg2"><span><i style="background:${tint('var(--hantel)',35)}"></i>Hantel</span><span><i style="background:${tint('var(--kond)',35)}"></i>Kondition</span><span><i style="background:${split(tint('var(--hantel)',35),tint('var(--kond)',35))}"></i>Båda</span><span><i style="background:var(--rest)"></i>Vila</span><span><i style="background:repeating-linear-gradient(135deg, var(--away) 0 2px, transparent 2px 5px)"></i>Borta</span></div>
+    </div>
+    <div class="cgrid">
+      <div class="ccard cstat"><div class="chd" style="color:var(--text2)">Pass</div><div class="v">12</div><div class="s"><span style="color:var(--good);font-weight:600">+2</span> mot november</div></div>
+      <div class="ccard cstat"><div class="chd" style="color:var(--text2)">Snittvikt</div><div class="v">87,2<small>kg</small></div><div class="s"><span style="color:var(--good);font-weight:600">−1,4 kg</span> i december</div></div>
+      <div class="ccard cstat"><div class="chd" style="color:var(--hantel)">${ic('dumbbell',16,2.4)}Hantel</div><div class="v">6</div><div class="s">pass</div></div>
+      <div class="ccard cstat"><div class="chd" style="color:var(--kond)">${ic('bike',16,2.1)}Kondition</div><div class="v">6</div><div class="s">pass</div></div>
+    </div>
+    <div class="ccard"><div class="chd">${ic('scale',18,2.2)}Vikt<span class="r">— 7-dagarssnitt</span></div><div style="margin-top:8px">${weightChart({w:326,h:150,id:'c1'})}</div></div>
+    <div class="ccard cbars"><div class="chd" style="margin-bottom:4px">${ic('bars',18,2.4)}Övningar</div>${[['Pull-ups',6],['Cykling',6],['Armhävningar',5],['Planka',3],['Bulgarian split squats',2]].map(([n,c])=>`<div class="row2"><span class="nm">${n}</span><span class="tr"><i style="width:${c/6*100}%"></i></span><span class="c">${c}</span></div>`).join('')}</div>`
+};
+
+
+/* ======================================================================
+   D · GRAFIT  (monochrome, flat, hairlines)
+   ====================================================================== */
+const dCell = t => ({ x:'background:var(--hantel)', o:'background:var(--kond)', xo:`background:${split('var(--hantel)','var(--kond)')}`,
+  r:'background:var(--rest)', a:'', u:'box-shadow:inset 0 0 0 1px var(--line)', f:'box-shadow:inset 0 0 0 1px var(--line)' })[t];
+const dNav = (t, s, chev, right = '') => `<div class="dnav"><div><div class="dtl">${t}</div><div class="dsub">${s}</div></div>${chev ? `<div class="dchev"><span>${ic('chevL',16,1.8)}</span><span>${ic('chevR',16,1.8)}</span></div>` : right}</div>`;
+const DAYFULL = { Mån:'Måndag', Tis:'Tisdag', Ons:'Onsdag', Tor:'Torsdag', Fre:'Fredag', Lör:'Lördag', Sön:'Söndag' };
+const EXCOUNT = [['Pull-ups',6],['Cykling',6],['Armhävningar',5],['Planka',3],['Bulgarian split squats',2]];
+const D = {
+  idag: () => `${dNav('Idag','Torsdag 17 december', false, '<span class="dsub" style="margin-bottom:2px">Vecka 51</span>')}
+    <div class="dsec"><div class="dlab">Vikt</div>
+      <div class="drow"><span class="dbig grow">86,4<small>kg</small></span><span class="dsq">${ic('minus',18,1.8)}</span><span class="dsq">${ic('plus',18,1.8)}</span></div>
+      <div style="margin:16px 0 12px">${spark([87.0,null,86.9,87.0,86.9,86.6,86.7,86.4],350,32,'var(--text)',1.4)}</div>
+      <div class="dmeta"><span>Igår <b>86,7</b></span><span>Snitt 7 d <b>86,7</b></span><span>Ändring <b>−0,3</b></span></div>
+    </div>
+    <div class="dsec"><div class="dlab">Dagen</div>
+      <div class="dseg"><span class="on">Träning</span><span>Vila</span><span>Borta</span></div>
+      <div class="dtog"><span class="dt on" style="--c:var(--hantel)"><i class="mk"></i>Hantelträning<span class="ck">${ic('check',16,2)}</span></span><span class="dt" style="--c:var(--kond)"><i class="mk"></i>Kondition</span></div>
+    </div>
+    <div class="dsec"><div class="dlab" style="margin-bottom:0">Övningar</div>
+      ${EXS.map(e=>`<div class="dtr"><div class="grow"><div class="n">${e.n}</div><div class="s">${e.s}</div></div><div class="dsets">${e.sets.map(s=>`<span>${s}</span>`).join('')}</div></div>`).join('')}
+      <div class="dlink">${ic('plus',16,2)}Lägg till övning</div>
+    </div>
+    <div class="dsec"><div class="dlab">Anteckning</div><div class="dnote">Kändes starkt idag, sista setet tungt.</div></div>`,
+
+  sheet: () => `<div class="dscrim"></div><div class="dsheet">
+    <div class="dshh"><span style="color:var(--text2)">Avbryt</span><b>Lägg till övning</b><span style="font-weight:600">Spara</span></div>
+    <div class="dtabs"><span class="on">Pull-ups</span><span>Armhävningar</span><span>Planka</span><span>Split squats</span><span>Cykling</span></div>
+    <div class="dsec" style="border-top:0">
+      <div class="dthead"><span>Set</span><span class="grow">Reps</span></div>
+      ${[['1','6'],['2','6'],['3','5']].map(([s,r])=>`<div class="dsrow"><span class="sn">${s}</span><span class="grow sv">${r}</span><span class="dsq">${ic('minus',18,1.8)}</span><span class="dsq">${ic('plus',18,1.8)}</span></div>`).join('')}
+      <div class="dlink">${ic('plus',16,2)}Lägg till set</div>
+    </div>
+    <div class="dsec"><div class="drow"><span class="grow" style="font-size:16px">Med gummiband</span><span class="sw"></span></div></div>
+    <div class="dsec"><div class="dmeta"><span>Förra gången, 14 dec</span><span><b>6 · 5 · 5</b></span></div></div>
+    <div class="dprimary">Spara</div>
+  </div>`,
+
+  vecka: () => `${dNav('Vecka 51','14–20 december · träningsvecka 36', true)}
+    <div class="dsec"><div class="dlab">Veckomål</div>
+      <div class="drow" style="align-items:baseline;gap:0"><span class="dbig">4</span><span class="dunit">av 3 pass</span><span class="grow"></span><span style="font-size:13px;font-weight:600;display:flex;gap:4px;align-items:center">${ic('check',14,2.2)}Mål nått</span></div>
+      <div class="dsegbar"><i></i><i></i><i></i><i style="opacity:.35"></i><b style="left:calc(75% - 2px)"></b></div>
+      <div class="dmeta" style="margin-top:14px"><span><i class="dmk" style="background:var(--hantel)"></i>Hantelträning <b>2</b></span><span><i class="dmk" style="background:var(--kond)"></i>Kondition <b>2</b></span></div>
+    </div>
+    <div class="dsec"><div class="dweek">${WEEK.map((d,i)=>`<div class="dwd ${d.today?'today':''}"><div class="l">${WD[i]}</div><div class="dcell ${d.t==='a'?'hatch':''}" style="${dCell(d.t)}"></div><div class="d">${d.n}</div></div>`).join('')}</div></div>
+    <div class="dsec">${WEEK.map(d=>`<div class="ddl ${d.t==='f'?'f':''}"><span class="dd">${d.d} ${d.n}</span><i class="dmk ${d.t==='a'?'hatch':''}" style="${dCell(d.t)}"></i><div class="grow"><div class="t">${d.t==='f'?'—':TYPE_LABEL[d.t]+(d.today?' · idag':'')}</div>${d.info&&d.t!=='r'?`<div class="s">${d.info}</div>`:''}</div><span class="kg">${d.w||''}</span></div>`).join('')}</div>
+    <div class="dsec"><div class="dlab">Veckoanteckning</div><div class="dnote">Bra vecka trots julstressen. Cyklade 35 min i 135 W på onsdagen.</div></div>`,
+
+  manad: () => `${dNav('December','2026', true)}
+    <div class="dsec" style="border-top:0;padding-top:2px">
+      <div class="dcalh">${WD.map(d=>`<span>${d}</span>`).join('')}</div>
+      <div class="dcalg">${calCells((d,t,today)=> d==null?'<div></div>':`<div class="dcel ${t} ${today?'today':''} ${t==='a'?'hatch':''}" style="${dCell(t)}">${d}</div>`)}</div>
+      <div class="dleg"><span><i class="dmk" style="background:var(--hantel)"></i>Hantel</span><span><i class="dmk" style="background:var(--kond)"></i>Kondition</span><span><i class="dmk" style="background:${split('var(--hantel)','var(--kond)')}"></i>Båda</span><span><i class="dmk" style="background:var(--rest)"></i>Vila</span><span><i class="dmk hatch"></i>Borta</span></div>
+    </div>
+    <div class="dsec dstats"><div><div class="v">12</div><div class="s">pass · +2 mot nov</div></div><div><div class="v">87,2</div><div class="s">snittvikt, kg</div></div><div><div class="v">−1,4</div><div class="s">kg i december</div></div></div>
+    <div class="dsec"><div class="dlab">Pass per typ</div>
+      <div class="dtr2"><i class="dmk" style="background:var(--hantel)"></i><span class="grow">Hantelträning</span><span class="tr"><i style="width:50%"></i></span><b>6</b></div>
+      <div class="dtr2"><i class="dmk" style="background:var(--kond)"></i><span class="grow">Kondition</span><span class="tr"><i style="width:50%"></i></span><b>6</b></div>
+    </div>
+    <div class="dsec"><div class="dlab">Vikt · 7-dagarssnitt</div>${weightChart({w:350,h:150,line:'var(--text)',daily:'var(--text3)',grid:'var(--line)',id:'d1'})}</div>
+    <div class="dsec"><div class="dlab" style="margin-bottom:0">Övningar</div>${EXCOUNT.map(([n,c])=>`<div class="dtr2"><span class="grow">${n}</span><b>${c}</b></div>`).join('')}</div>`
+};
+
+/* ======================================================================
+   E · STÅL  (sharp cards, muted colour only for session types)
+   ====================================================================== */
+const eTile = t => ({ x:'background:var(--hantel)', o:'background:var(--kond)', xo:`background:${split('var(--hantel)','var(--kond)')}` })[t] || '';
+const eIcon = (t, s = 18) => ({ x:ic('dumbbell',s,1.9), o:ic('bike',s,1.7),
+  xo:`<span style="position:absolute;left:3px;top:3px">${ic('dumbbell',s>16?13:10,2)}</span><span style="position:absolute;right:3px;bottom:3px">${ic('bike',s>16?13:10,1.9)}</span>`,
+  r:ic('moon',s-3,1.8), a:'', f:'', u:'' })[t];
+const eCal = t => ({ x:[tint('var(--hantel)',13),'var(--hantel)'], o:[tint('var(--kond)',15),'var(--kond)'],
+  xo:[split(tint('var(--hantel)',13),tint('var(--kond)',15)),'linear-gradient(90deg,var(--hantel) 50%,var(--kond) 50%)'] })[t];
+const eNav = (t, s, chev) => `<div class="enav"><div><div class="etl">${t}</div><div class="esub">${s}</div></div>${chev ? `<div class="echev"><span>${ic('chevL',16,1.9)}</span><span>${ic('chevR',16,1.9)}</span></div>` : ''}</div>`;
+const E = {
+  idag: () => `${eNav('Idag','Torsdag 17 december · vecka 51')}
+    <div class="ecard"><div class="ehd">${ic('scale',15,1.7)}Vikt<span class="r">Igår 86,7</span></div>
+      <div class="ewrow"><span class="ebig grow">86,4<small>kg</small></span><span class="estep"><b>${ic('minus',18,1.8)}</b><i></i><b>${ic('plus',18,1.8)}</b></span></div>
+      <div style="margin-top:14px">${spark([87.0,null,86.9,87.0,86.9,86.6,86.7,86.4],324,34,'var(--text)',1.5)}</div>
+      <div class="emeta"><span><b>−0,3 kg</b> sedan igår</span><span>Snitt 7 d 86,7</span></div>
+    </div>
+    <div class="ecard"><div class="ehd">${ic('cal',15,1.7)}Dagen</div>
+      <div class="eseg"><span class="on">Träning</span><span>Vila</span><span>Borta</span></div>
+      <div class="echips"><span class="echip on" style="--c:var(--hantel)">${ic('dumbbell',17,1.9)}Hantelträning<span class="ck">${ic('check',15,2.2)}</span></span><span class="echip" style="--c:var(--kond)">${ic('bike',17,1.7)}Kondition</span></div>
+    </div>
+    <div class="ecard"><div class="ehd">${ic('dumbbell',15,1.8)}Övningar<span class="ebtn">${ic('plus',14,2)}Lägg till</span></div>
+      ${EXS.map(e=>`<div class="eex"><div class="grow"><div class="n">${e.n}</div><div class="s">${e.s}</div></div><div class="esets">${e.sets.map(s=>`<span>${s}</span>`).join('')}</div></div>`).join('')}
+    </div>
+    <div class="ecard"><div class="ehd">${ic('note',15,1.7)}Anteckning</div><div class="enote">Kändes starkt idag, sista setet tungt.</div></div>`,
+
+  sheet: () => `<div class="escrim"></div><div class="esheet"><div class="grab"></div>
+    <div class="esh"><span class="t">Lägg till övning</span><span class="ex">${ic('x',14,2)}</span></div>
+    <div class="epick"><span class="on">Pull-ups</span><span>Armhävningar</span><span>Planka</span><span>Split squats</span><span>Cykling</span></div>
+    <div class="ecard" style="padding-top:4px;padding-bottom:4px">
+      ${[['1','6'],['2','6'],['3','5']].map(([s,r])=>`<div class="eset"><span class="l">Set ${s}<small>reps</small></span><span class="estep"><b>${ic('minus',17,1.8)}</b><i></i><span class="v">${r}</span><i></i><b>${ic('plus',17,1.8)}</b></span></div>`).join('')}
+      <div class="eaddset">+ Lägg till set</div>
+    </div>
+    <div class="ecard" style="display:flex;align-items:center;padding:10px 16px"><span class="grow" style="font-size:16px">Med gummiband</span><span class="sw"></span></div>
+    <div class="esmeta">Förra gången (14 dec): 6 · 5 · 5</div>
+    <div class="eprimary">Spara</div>
+  </div>`,
+
+  vecka: () => `${eNav('Vecka 51','14–20 december · träningsvecka 36', true)}
+    <div class="ecard"><div class="ehd">${ic('chart',15,1.7)}Veckomål<span class="r">Mål 3 pass</span></div>
+      <div class="eprog"><span class="v">4</span><span class="u">av 3 pass · mål nått</span></div>
+      <div class="ebar"><i style="background:var(--hantel)"></i><i style="background:var(--kond)"></i><i style="background:var(--kond)"></i><i style="background:var(--hantel)"></i><b style="left:calc(75% - 2px)"></b></div>
+      <div class="eleg"><span><i style="background:var(--hantel)"></i>Hantelträning 2</span><span><i style="background:var(--kond)"></i>Kondition 2</span></div>
+    </div>
+    <div class="ecard"><div class="eweek">${WEEK.map((d,i)=>`<div class="ewd ${d.today?'today':''}"><div class="l">${WD[i]}</div><div class="etile ${d.t} ${d.t==='a'?'hatch':''}" style="${eTile(d.t)}">${eIcon(d.t)}</div><div class="d">${d.n}</div><div class="w">${d.w||'&nbsp;'}</div></div>`).join('')}</div></div>
+    <div class="ecard" style="padding-top:4px;padding-bottom:4px">${WEEK.filter(d=>d.t!=='f').map(d=>`<div class="edl"><span class="mini" style="${eTile(d.t)}${d.t==='r'?'background:var(--rest);color:var(--text2)':''}">${eIcon(d.t,14)}</span><div class="grow"><div class="t">${DAYFULL[d.d]} ${d.n}${d.today?' · idag':''}</div><div class="s">${TYPE_LABEL[d.t]}${d.t==='r'?'':' · '+d.info}</div></div><span class="kg">${d.w}</span></div>`).join('')}</div>
+    <div class="ecard"><div class="ehd">${ic('scale',15,1.7)}Vikt<span class="r">Snitt 86,7 kg · −0,5</span></div><div style="margin-top:12px">${spark([86.9,86.6,86.7,86.4],324,44,'var(--text)',1.6)}</div></div>
+    <div class="ecard"><div class="ehd">${ic('note',15,1.7)}Veckoanteckning</div><div class="enote">Bra vecka trots julstressen. Cyklade 35 min i 135 W på onsdagen.</div></div>`,
+
+  manad: () => `${eNav('December','2026', true)}
+    <div class="ecard">
+      <div class="ecalh">${WD.map(d=>`<span>${d}</span>`).join('')}</div>
+      <div class="ecalg">${calCells((d,t,today)=>{ if (d==null) return '<div></div>'; const c = eCal(t);
+        return `<div class="ecel ${t} ${today?'today':''}" style="${c?`background:${c[0]}`:''}${t==='a'?'background:repeating-linear-gradient(135deg, var(--fill2) 0 2px, transparent 2px 6px)':''}">${d}${c?`<i class="bar" style="background:${c[1]}"></i>`:''}</div>`; })}</div>
+      <div class="eleg2"><span><i style="background:var(--hantel)"></i>Hantel</span><span><i style="background:var(--kond)"></i>Kondition</span><span><i style="background:${split('var(--hantel)','var(--kond)')}"></i>Båda</span><span><i style="background:var(--rest)"></i>Vila</span><span><i style="background:repeating-linear-gradient(135deg, var(--away) 0 2px, transparent 2px 5px)"></i>Borta</span></div>
+    </div>
+    <div class="egrid">
+      <div class="ecard estat"><div class="ehd">Pass</div><div class="v">12</div><div class="s">+2 mot november</div></div>
+      <div class="ecard estat"><div class="ehd">Snittvikt</div><div class="v">87,2<small>kg</small></div><div class="s"><span style="color:var(--good);font-weight:600">−1,4 kg</span> i december</div></div>
+      <div class="ecard estat"><div class="ehd"><i class="mk" style="background:var(--hantel)"></i>Hantel</div><div class="v">6</div><div class="s">pass</div></div>
+      <div class="ecard estat"><div class="ehd"><i class="mk" style="background:var(--kond)"></i>Kondition</div><div class="v">6</div><div class="s">pass</div></div>
+    </div>
+    <div class="ecard"><div class="ehd">${ic('scale',15,1.7)}Vikt<span class="r">7-dagarssnitt</span></div><div style="margin-top:10px">${weightChart({w:324,h:150,line:'var(--text)',daily:'var(--text3)',grid:'var(--border)',id:'e1'})}</div></div>
+    <div class="ecard ebars"><div class="ehd" style="margin-bottom:4px">${ic('bars',15,1.8)}Övningar</div>${EXCOUNT.map(([n,c])=>`<div class="row2"><span class="nm">${n}</span><span class="tr"><i style="width:${c/6*100}%"></i></span><span class="c">${c}</span></div>`).join('')}</div>`
+};
+
+
+/* ======================================================================
+   F · KLAR and G · DJUP  (user's palette, one fact per screen)
+   ====================================================================== */
+const fTile = t => ({ x:'background:var(--hantel);color:var(--ontile)', o:'background:var(--kond);color:var(--onkond)',
+  xo:`background:${split('var(--hantel)','var(--kond)')}`, r:'background:var(--rest);color:var(--onrest)' })[t] || '';
+const fIcon = (t, s = 18) => t === 'xo'
+  ? `<span style="position:absolute;left:3px;top:3px;color:var(--ontile)">${ic('dumbbell',s>16?13:10,2)}</span><span style="position:absolute;right:3px;bottom:3px;color:var(--onkond)">${ic('bike',s>16?13:10,1.9)}</span>`
+  : eIcon(t, s);
+const fCal = t => ({ x:[tint('var(--hantel)',17),'var(--hantel)'], o:[tint('var(--kond)',30),'var(--kond)'],
+  xo:[split(tint('var(--hantel)',17),tint('var(--kond)',30)),'linear-gradient(90deg,var(--hantel) 50%,var(--kond) 50%)'] })[t];
+const fDay = () => `<div class="ecard"><div class="ehd">Dagen</div>
+    <div class="eseg"><span class="on">Träning</span><span>Vila</span><span>Borta</span></div>
+    <div class="echips"><span class="echip on" style="--c:var(--hantel)">${ic('dumbbell',17,1.9)}Hantelträning<span class="ck">${ic('check',15,2.2)}</span></span><span class="echip" style="--c:var(--kondink)">${ic('bike',17,1.7)}Kondition</span></div>
+  </div>`;
+const fExList = () => EXS.map(e=>`<div class="eex"><div class="grow n">${e.n}</div><div class="esets">${e.sets.map(s=>`<span>${s}</span>`).join('')}</div></div>`).join('');
+const fExercises = () => `<div class="ecard"><div class="ehd">Övningar<span class="ebtn">${ic('plus',14,2)}Lägg till</span></div>${fExList()}</div>`;
+const fNote = (h, t) => `<div class="ecard"><div class="ehd">${h}</div><div class="enote">${t}</div></div>`;
+const fSheet = () => `<div class="escrim"></div><div class="esheet"><div class="grab"></div>
+    <div class="esh"><span class="t">Lägg till övning</span><span class="ex">${ic('x',14,2)}</span></div>
+    <div class="epick"><span class="on">Pull-ups</span><span>Armhävningar</span><span>Planka</span><span>Split squats</span><span>Cykling</span></div>
+    <div class="ecard" style="padding-top:12px;padding-bottom:4px"><div class="ehd" style="margin-bottom:2px">Reps</div>
+      ${[['1','6'],['2','6'],['3','5']].map(([s,r])=>`<div class="eset"><span class="l">Set ${s}</span><span class="estep"><b>${ic('minus',17,1.8)}</b><i></i><span class="v">${r}</span><i></i><b>${ic('plus',17,1.8)}</b></span></div>`).join('')}
+      <div class="eaddset">+ Set</div>
+    </div>
+    <div class="ecard" style="display:flex;align-items:center;padding:10px 16px"><span class="grow" style="font-size:16px">Med gummiband</span><span class="sw"></span></div>
+    <div class="esmeta">Förra gången: 6 · 5 · 5</div>
+    <div class="eprimary">Spara</div>
+  </div>`;
+const fWeekTiles = (weights = true) => `<div class="ecard"><div class="eweek">${WEEK.map((d,i)=>`<div class="ewd ${d.today?'today':''}"><div class="l">${WD[i]}</div><div class="etile ${d.t} ${d.t==='a'?'hatch':''}" style="${fTile(d.t)}">${fIcon(d.t)}</div>${weights?`<div class="fw">${d.w||'&nbsp;'}</div>`:''}</div>`).join('')}</div></div>`;
+const fCalendar = () => `<div class="ecard">
+    <div class="ecalh">${WD.map(d=>`<span>${d}</span>`).join('')}</div>
+    <div class="ecalg">${calCells((d,t,today)=>{ if (d==null) return '<div></div>'; const c = fCal(t);
+      return `<div class="ecel ${t} ${today?'today':''}" style="${c?`background:${c[0]}`:''}${t==='a'?'background:repeating-linear-gradient(135deg, var(--fill2) 0 2px, transparent 2px 6px)':''}">${d}${c?`<i class="bar" style="background:${c[1]}"></i>`:''}</div>`; })}</div>
+    <div class="eleg2"><span><i style="background:var(--hantel)"></i>Hantel 6</span><span><i style="background:var(--kond)"></i>Kondition 6</span><span><i style="background:var(--rest);box-shadow:inset 0 0 0 1px var(--border)"></i>Vila 4</span><span><i style="background:repeating-linear-gradient(135deg, var(--away) 0 2px, transparent 2px 5px)"></i>Borta 2</span></div>
+  </div>`;
+const fChart = () => `<div class="ecard"><div class="ehd">Vikt<span class="r">7-dagarssnitt</span></div><div style="margin-top:10px">${weightChart({w:324,h:140,line:'var(--hantel)',daily:'var(--text3)',grid:'var(--border)',id:'f'+Math.random().toString(36).slice(2,6)})}</div></div>`;
+const fExCount = () => `<div class="ecard"><div class="ehd" style="margin-bottom:2px">Övningar</div>${EXCOUNT.map(([n,c])=>`<div class="fex"><span class="grow">${n}</span><b>${c}</b></div>`).join('')}</div>`;
+
+const F = {
+  idag: () => `${eNav('Idag','Torsdag 17 december')}
+    <div class="ecard"><div class="ehd">Vikt<span class="r">Igår 86,7</span></div>
+      <div class="ewrow"><span class="ebig grow">86,4<small>kg</small></span><span class="estep"><b>${ic('minus',18,1.8)}</b><i></i><b>${ic('plus',18,1.8)}</b></span></div>
+    </div>
+    ${fDay()}${fExercises()}${fNote('Anteckning','Kändes starkt idag, sista setet tungt.')}`,
+  sheet: fSheet,
+  vecka: () => `${eNav('Vecka 51','14–20 december', true)}
+    <div class="ecard"><div class="fprog"><span class="v">4</span><span class="u grow">av 3 pass</span><span style="color:var(--accent);align-self:center">${ic('check',20,2.4)}</span></div><div class="fbar"><i style="width:100%"></i></div></div>
+    ${fWeekTiles(true)}
+    <div class="ecard" style="padding-top:2px;padding-bottom:2px">${WEEK.filter(d=>['x','o','xo'].includes(d.t)).map(d=>`<div class="fdl"><span class="d">${d.d}</span><span class="grow">${d.info}</span></div>`).join('')}</div>
+    ${fNote('Veckoanteckning','Bra vecka trots julstressen. Cyklade 35 min i 135 W på onsdagen.')}`,
+  manad: () => `${eNav('December','2026', true)}
+    ${fCalendar()}
+    <div class="ecard fstats"><div><div class="v">12</div><div class="s">pass, +2 mot nov</div></div><div><div class="v">87,2</div><div class="s">snittvikt, kg</div></div><div><div class="v">−1,4</div><div class="s">kg i december</div></div></div>
+    ${fChart()}${fExCount()}`
+};
+
+const gHero = inner => `<div class="ghero">${statusBar()}<div class="gin">${inner}</div></div>`;
+const gChev = `<div class="gchev"><span>${ic('chevL',16,1.9)}</span><span>${ic('chevR',16,1.9)}</span></div>`;
+const G = {
+  idag: () => `${gHero(`<div class="gtl">Idag</div><div class="gk">Torsdag 17 december</div>
+      <div class="glab">Vikt</div>
+      <div class="gwrow"><span class="gbig grow">86,4<small>kg</small></span><span class="gbtn">${ic('minus',20,2)}</span><span class="gbtn">${ic('plus',20,2)}</span></div>
+      <div class="gk" style="margin-top:6px">Igår 86,7</div>`)}
+    <div class="gbody">${fDay()}${fExercises()}${fNote('Anteckning','Kändes starkt idag, sista setet tungt.')}</div>`,
+  sheet: fSheet,
+  vecka: () => `${gHero(`<div class="ghr"><div><div class="gtl">Vecka 51</div><div class="gk">14–20 december</div></div>${gChev}</div>
+      <div class="gwrow" style="margin-top:22px;align-items:baseline"><span class="gbig" style="font-size:48px">4</span><span style="font-size:17px;color:var(--herosub)" class="grow">av 3 pass</span><span style="color:var(--yellow)">${ic('check',22,2.4)}</span></div>
+      <div class="gbar"><i style="width:100%"></i></div>`)}
+    <div class="gbody">${fWeekTiles(true)}
+      <div class="ecard"><div class="ehd"><span class="gmini" style="${fTile('x')}">${ic('dumbbell',13,2)}</span>Torsdag 17</div>${fExList()}</div>
+      ${fNote('Veckoanteckning','Bra vecka trots julstressen. Cyklade 35 min i 135 W på onsdagen.')}</div>`,
+  manad: () => `${gHero(`<div class="ghr"><div><div class="gtl">December</div><div class="gk">2026</div></div>${gChev}</div>
+      <div class="gstats"><div><div class="v">12</div><div class="s">pass, +2 mot nov</div></div><div><div class="v">87,2</div><div class="s">snittvikt, kg</div></div><div><div class="v">−1,4</div><div class="s">kg i december</div></div></div>`)}
+    <div class="gbody">${fCalendar()}${fChart()}${fExCount()}</div>`
+};
+
+/* ---------- directions + captions ---------- */
+const DIRS = [
+  { key:'E', name:'Stål', sub:'your pick from round 2, Forest & sand', color:'#2F5D50', obj:E, ref:true,
+    desc:'Unchanged from round 2 and kept here as the reference.',
+    pros:[], cons:[],
+    type:'Text: SF Pro; big numbers 42 pt semibold. Small uppercase gray headings. Cards with a 1 px border and 10 pt corners; day tiles 6 pt.',
+    caps:[
+      ['Idag','Weight card with − / + and a week graph, session-type buttons, sets in small boxes.'],
+      ['Logga set','Half-sheet with the exercise picker and a [ − | 6 | + ] control per set.'],
+      ['Vecka','Goal card, tiles with weights, a day list that repeats type and weight, a weight card and the week note.'],
+      ['Månad','Tinted calendar, four summary cards, weight chart, exercise bars.']
+    ]},
+  { key:'F', name:'Klar', sub:'E with your colors and less on each screen', color:'#4D6DD1', obj:F, rec:true,
+    desc:'E\'s sharp cards with your palette. Each fact appears once per screen: weight is shown under the week tiles but not again in a list, the 4 of 3 goal appears once, and the extra lines (week graph on Idag, training-week number, "mål nått", per-type cards) are gone.',
+    pros:['Calm: one fact in one place','Closest to what you liked in E'], cons:['Less to read at a glance than E on Idag (no week graph)'],
+    type:'Text: SF Pro, near-black indigo (#13173D) instead of pure black. Big numbers 42 pt semibold. Cards: 1 px border, 10 pt corners.',
+    caps:[
+      ['Idag','Just today: weight with [ − | + ] and yesterday\'s value, status and session types, exercises, note. The week graph is gone; it lives in Vecka and Framsteg.'],
+      ['Logga set','The same as E, with "Reps" written once at the top instead of under every set.'],
+      ['Vecka','The goal once ("4 av 3 pass" and a bar), the seven tiles with weight under each, and what you did on training days only, without repeating type or weight.'],
+      ['Månad','Calendar as before; the legend now carries the counts (Hantel 6, Kondition 6), so the four summary cards become one row of three numbers.']
+    ]},
+  { key:'G', name:'Djup', sub:'like F, with a deep blue header', color:'#2B338E', obj:G, ownStatus:true,
+    desc:'The same content rules as F, but each screen opens with a deep indigo header that holds the one most important thing: the weight on Idag, the goal on Vecka, the totals on Månad. Everything below is detail.',
+    pros:['The key number stands out on every screen','The most of your palette is visible'], cons:['The header takes space; a bit more scrolling','Stronger look than F'],
+    type:'Header: indigo #2B338E, white 60 pt number, light aqua labels. Below: same cards as F.',
+    caps:[
+      ['Idag','The weight is the hero in the blue header, with yesterday under it. Everything else is the same as F.'],
+      ['Logga set','Same as F.'],
+      ['Vecka','The header holds the goal. Below the tiles there is no day list: tapping a tile shows that one day\'s details (Thursday shown).'],
+      ['Månad','The three totals sit in the header. Below: calendar, weight chart, exercise counts.']
+    ]}
+];
+const EPAL = {
+  p1:{ name:'Navy & amber',   light:{hantel:'#1F4E8C',kond:'#D9822B'}, dark:{hantel:'#6E9BDB',kond:'#F0A04B'} },
+  p2:{ name:'Forest & sand',  light:{hantel:'#2F5D50',kond:'#B8925A'}, dark:{hantel:'#6FA392',kond:'#D9B98A'} },
+  p3:{ name:'Slate & copper', light:{hantel:'#3E4C59',kond:'#B5653A'}, dark:{hantel:'#9AAABB',kond:'#E08E60'} }
+};
+let ePal = 'p2';
+const TOKENS = {
+  E:{ light:{accent:'#0F1720',rest:'#E6E8EC'}, dark:{accent:'#F2F4F7',rest:'#20242A'} },
+  F:{ light:{accent:'#2B338E',hantel:'#4D6DD1',kond:'#84D1D1',rest:'#FCFCC6'}, dark:{accent:'#FCFCC6',hantel:'#6F8CEB',kond:'#84D1D1',rest:'#34341F'} }
+};
+TOKENS.G = TOKENS.F;
+const tok = k => k === 'E' ? { ...TOKENS.E[mode], ...EPAL[ePal][mode] } : TOKENS[k][mode];
+
+let mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+function phone(dir, screen, tab, i) {
+  const o = dir.obj, k = dir.key;
+  let inner;
+  if (screen === 'sheet') {
+    if (k === 'A') inner = `<div class="under"><div class="screen" style="overflow:hidden"><div style="height:54px"></div>${o.idag()}</div>${tabBar('Idag')}</div><div style="position:absolute;inset:0 0 auto;z-index:24;color:#fff">${statusBar()}</div>${o.sheet()}`;
+    else if (k === 'B') inner = `<div class="screen">${statusBar()}${o.sheet()}</div>`;
+    else inner = `<div class="screen" style="overflow:hidden">${dir.ownStatus?'':statusBar()}${o.idag()}</div>${tabBar('Idag')}${o.sheet()}`;
+  } else {
+    inner = `<div class="screen">${dir.ownStatus?'':statusBar()}${o[screen]()}</div>${tabBar(tab)}`;
+  }
+  const [t, c] = dir.caps[i];
+  return `<figure><div class="phone ${k} themed ${mode==='dark'?'dark':''} ${screen==='sheet'?'sheetphone':''} ${k==='E'?ePal:''}"><div class="island"></div>${inner}<div class="homebar"></div></div>
+    <figcaption><b>${k} · ${t}</b>${c}</figcaption></figure>`;
+}
+
+function swatches(k) {
+  const t = tok(k);
+  const item = (label, bg, hex) => `<span class="sw-i"><span class="sw-c" style="background:${bg}"></span>${label}${hex?` <code>${hex}</code>`:''}</span>`;
+  return `<div class="swatches ${k} themed ${mode==='dark'?'dark':''} ${k==='E'?ePal:''}">
+    ${item('Accent (buttons)', 'var(--accent)', t.accent)}${item('Hantelträning', 'var(--hantel)', t.hantel)}${item('Kondition', 'var(--kond)', t.kond)}
+    ${item('Båda', split('var(--hantel)','var(--kond)'))}${item('Vila', 'var(--rest)', t.rest)}
+    ${item('Borta', 'repeating-linear-gradient(135deg, var(--away) 0 2px, transparent 2px 6px)')}${item('Ej loggad', 'transparent;box-shadow:inset 0 0 0 1.5px var(--text3)')}
+  </div>`;
+}
+
+function render() {
+  document.body.classList.toggle('pdark', mode === 'dark');
+  document.getElementById('app').innerHTML = DIRS.map(d => `
+    <section class="dir"><div class="wrap">
+      <div class="dirhead"><div class="badge" style="background:${d.color}">${d.key}</div>
+        <div><h2>${d.key} · ${d.name} <span class="muted" style="font-weight:500;font-size:18px">— ${d.sub}</span>${d.rec?'<small>Recommended</small>':''}${d.ref?'<small style="background:#8e8e93">Reference</small>':''}</h2>
+        <p>${d.desc}</p>
+        <div class="proscons">${d.pros.map(p=>`<div class="pro">${p}</div>`).join('')}${d.cons.map(p=>`<div class="con">${p}</div>`).join('')}</div>
+        <div class="typo muted">${d.type}</div></div></div>
+      ${swatches(d.key)}
+      ${d.key==='E'&&!d.ref?`<div class="controls" style="margin:14px 0 0"><div><label>Colors</label><span class="seg-page" id="palSeg">${Object.entries(EPAL).map(([k,v])=>`<button data-pal="${k}" class="${k===ePal?'on':''}">${v.name}</button>`).join('')}</span></div></div>`:''}
+    </div>
+    <div class="wrap" style="max-width:none;padding:0"><div class="phones" style="padding-left:max(24px, calc((100vw - 1180px)/2 + 24px))">
+      ${phone(d,'idag','Idag',0)}${phone(d,'sheet','Idag',1)}${phone(d,'vecka','Vecka',2)}${phone(d,'manad','Månad',3)}
+    </div></div></section>`).join('');
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+}
+document.getElementById('app').addEventListener('click', e => { const p = e.target.dataset && e.target.dataset.pal; if (p) { const y = scrollY; ePal = p; render(); scrollTo(0, y); } });
+document.getElementById('modeSeg').addEventListener('click', e => { if (e.target.dataset.mode) { mode = e.target.dataset.mode; render(); } });
+document.getElementById('sizeSeg').addEventListener('click', e => {
+  const z = e.target.dataset.z; if (!z) return;
+  document.documentElement.style.setProperty('--z', z);
+  document.querySelectorAll('#sizeSeg button').forEach(b => b.classList.toggle('on', b === e.target));
+});
+document.querySelector('#sizeSeg [data-z=".72"]').classList.add('on');
+render();
+</script>
+</body>
+</html>
