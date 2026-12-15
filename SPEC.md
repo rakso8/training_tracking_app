@@ -199,6 +199,69 @@ Use the same header + cards pattern, tokens and one-fact rule:
 - **Framsteg:** header holds the current weight and the change since the start date ("86,4 kg", "−X kg sedan start"). Cards: weight chart over a selectable period (7-day average line, daily dots, goal-weight line dashed in `--text3`), sessions per week as bars stacked by session type color, and one card per exercise picked from chips: personal best as a large number plus a small line chart over time.
 - **År:** header holds the year with ‹ › (the year selector) and three key numbers in columns: total sessions, kg lost, days since start. Cards: sessions per month as bars stacked by session type color (12 bars, current month marked with `--accent`), then a simple list of months with session count and average weight.
 
+## Desktop version
+
+The same app, at the same address, used on the Windows PC. Decided 2026-12-15. Where this section conflicts with earlier sections, this section wins (see "Changes elsewhere" at the end).
+
+### Purpose
+
+- The phone is where days are logged. The PC is mainly for **looking**: long charts, month and year reviews, Excel export. It is used **now and then** (e.g. a weekly or monthly review).
+- The PC **can also edit**, behind a lock. Typical case: away for a week, or the phone is dead, and it's easier to catch up on the computer.
+
+### One app, two layouts
+
+- **Responsive:** the layout follows the **window width**. Narrow (phone, or a narrow PC window) = the current single column. Wide (roughly wider than a tablet) = several columns with bigger charts.
+- Same tokens, fonts, header band with key numbers, cards and one-fact rule as on the phone. Only the arrangement changes.
+- **Desktop navigation:** a left **sidebar** instead of the bottom tab bar: **Vecka · Månad · Framsteg · År**, with **Inställningar** at the bottom. **Idag** appears at the top of the sidebar only while editing is unlocked. The app opens on **Månad**.
+- Rough wide layouts (to be refined in mockups):
+  - **Vecka:** week tiles across the top; "what you did" and the week weight chart side by side below; the week note beside them.
+  - **Månad:** large calendar on the left; weight chart on the right with the exercise counts under it.
+  - **Framsteg:** one big weight chart across the full width; sessions per week and the exercise cards in a grid below.
+  - **År:** the 12 monthly bars across the full width; the month list as a table below.
+- **Mockups first:** at the start of Stage 2, `design/mockups.html` gets phone versions of **Framsteg** and **År** (not mocked up yet) and desktop versions of **Vecka, Månad, Framsteg and År**, approved by the user before anything is built.
+
+### Install and first start
+
+- **Installable** from Edge or Chrome (install icon in the address bar): own window, Start-menu and taskbar icon, works offline. A plain browser tab also works. On Windows the tab and the installed app **share storage**, so nothing is lost either way.
+- On a computer the **"Installera appen först" screen is not shown**. The app opens straight in. With no data yet it shows a **welcome screen**: "Läs in en backup från telefonen" with a button, plus a short hint that the app can be installed from the address bar.
+- The iPhone keeps its install screen exactly as it is.
+
+### View mode and the edit lock
+
+- **Two separate switches:** the *layout* follows the window width; **view mode follows the device**. On a computer, editing is locked whatever the window size. The iPhone always edits.
+- The PC **always opens locked** (view mode): no editing controls, no Idag.
+- A **top bar** on the PC shows how fresh the data is, e.g. **"Data från telefonen · 14 dec 21:30"**, with an **Uppdatera** button (opens the file picker) and a **Redigera** switch with a lock icon.
+- Unlocking Redigera makes the PC edit like the phone: click a day in Vecka or Månad to edit or clear it, edit week notes, log days in Idag. It stays unlocked until locked again or the app is closed.
+- When unlocking and the PC's data is **more than a day old**, a gentle prompt suggests reading in the latest backup from the phone first. It can be skipped (the merge below makes that safe).
+- After PC edits, the top bar shows **"N ändringar finns inte på telefonen än"** with an **Exportera** button, until a backup has been exported.
+
+### Moving data between phone and PC
+
+- **Manual, no automatic sync.** Phone → PC: Idag → ⋯ → Exportera backup → iCloud Drive; on the PC, Uppdatera / Läs in backup. PC → phone: Exportera on the PC to the iCloud Drive folder; on the phone, Läs in backup from the Files app.
+- On the PC, Apple's free **iCloud for Windows** puts iCloud Drive in File Explorer, so the backup just appears there (iCloud.com download also works).
+- **Import merges by default** (on both devices, same code):
+  - The two copies are compared **day by day**, and the version with the newer `updatedAt` is kept. Days changed on only one device always survive.
+  - The same day changed on both devices: the newer change wins for that whole day.
+  - **Cleared days leave a "deleted" marker** (with `updatedAt`) instead of disappearing, so a merge does not bring them back from the other copy.
+  - **Week notes, settings, session types and exercises** follow the same newest-wins rule, so they all carry `updatedAt`.
+  - Before anything changes, the import screen shows what will happen, e.g. "3 nya dagar, 5 uppdateras, inget tas bort". Main button: **Slå ihop**.
+  - **Ersätt all data** stays as a second, clearly marked option, for restoring from scratch.
+- **The PC copy is a spare backup:** Exportera backup stays in the PC's Inställningar (also when locked), so a lost phone can be restored from the PC (as fresh as the last import).
+- **Sync later:** if moving files by hand gets annoying, automatic sync is the next step. It would need an account and a server holding the data. The `updatedAt` stamps and deleted markers are what it would build on.
+
+### Other details
+
+- **Excel export:** same button in Inställningar on both devices. On the PC it saves to Downloads; on the phone it uses the share sheet.
+- **Light/dark:** the same Utseende setting. **Auto** follows Windows' light/dark setting. Each device remembers its own choice.
+- **Built together with Stage 2:** Månad, Framsteg and År are built with both layouts from the start, Vecka gets its wide layout in the same stage, and the desktop parts (sidebar, top bar, edit lock, welcome screen, merge import) are part of Stage 2.
+
+### Changes elsewhere (to apply when Stage 2 is built)
+
+- **Data storage:** data is no longer "only on the phone". The phone is the main device, and the PC may hold a copy that can also be edited. "Import backup" merges by default instead of replacing.
+- **Data model:** `updatedAt` on every day, week note, session type, exercise and the settings; a deleted marker for cleared days. Backup format version goes up, and older backup files must still import.
+- **Install check:** the install screen applies to the iPhone only; computers get the welcome screen.
+- **Delivery → Stage 2:** add the desktop items above and the mockup round.
+
 ## Delivery
 
 **Stage 1**

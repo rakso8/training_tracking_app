@@ -12,6 +12,14 @@ From [SPEC.md](SPEC.md) → Delivery:
 - Excel export (monthly or yearly `.xlsx`)
 - Weekly target and goal weight editable in the app
 - Backup reminder banner when the last export is old
+- **Desktop version** (SPEC.md → Desktop version): wide layout with a sidebar, opens locked with a Redigera switch, backup import that merges day by day instead of replacing, welcome screen instead of the install screen on computers
+- Mockup round first: Framsteg and År on the phone, and the desktop layouts
+
+## 2026-12-15 · Desktop version planned
+
+Spec only, no change to the app yet.
+
+- [SPEC.md](SPEC.md) has a new **Desktop version** section: how the app works on the PC, how data moves between the phone and the PC, and what changes in Stage 2 because of it.
 
 ## 2026-12-15 · Light/dark choice, grey dark mode
 
