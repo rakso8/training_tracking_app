@@ -15,6 +15,11 @@ From [SPEC.md](SPEC.md) → Delivery:
 - **Desktop version** (SPEC.md → Desktop version): wide layout with a sidebar, opens locked with a Redigera switch, backup import that merges day by day instead of replacing, welcome screen instead of the install screen on computers
 - Mockup round first: Framsteg and År on the phone, and the desktop layouts
 
+## 2026-12-15 · New app icon colors
+
+- **Changed:** the app icon is a pale yellow dumbbell on dark grey, matching dark mode (was white on indigo). Only the icon changed.
+- A phone that already has the app keeps the old icon until it is removed and added to the home screen again. Removing it deletes the app's data, so export a backup first.
+
 ## 2026-12-15 · Desktop version planned
 
 Spec only, no change to the app yet.
