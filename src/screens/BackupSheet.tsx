@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
 import { Sheet } from '../components/Sheet.tsx';
 import { Icon } from '../components/Icon.tsx';
+import { Segmented } from '../components/Controls.tsx';
 import { useSettings } from '../data/hooks.ts';
 import * as repo from '../data/repo.ts';
 import type { Backup } from '../data/types.ts';
 import { formatShortDate, todayISO, toISO } from '../lib/dates.ts';
+import { useThemePref, type ThemePref } from '../lib/theme.ts';
 import { toast } from '../lib/toast.ts';
 
 /** Phones get the share sheet (save to iCloud Drive / Filer); computers get a normal download. */
@@ -35,7 +37,7 @@ async function exportToFile(): Promise<boolean> {
 
 export function BackupSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <Sheet open={open} onClose={onClose} title="Data och backup">
+    <Sheet open={open} onClose={onClose} title="Inställningar">
       <BackupBody onDone={onClose} />
     </Sheet>
   );
@@ -110,6 +112,7 @@ function BackupBody({ onDone }: { onDone: () => void }) {
 
   return (
     <>
+      <AppearanceCard />
       <section className="card" aria-label="Backup">
         <div className="card-h">
           Backup
@@ -139,5 +142,25 @@ function BackupBody({ onDone }: { onDone: () => void }) {
         onChange={(e) => onFile(e.target.files?.[0])}
       />
     </>
+  );
+}
+
+const THEME_OPTIONS: { value: ThemePref; label: string }[] = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'light', label: 'Ljust' },
+  { value: 'dark', label: 'Mörkt' },
+];
+
+/** Light / dark mode: Auto follows the phone's setting. Saved on this device only. */
+function AppearanceCard() {
+  const [pref, setPref] = useThemePref();
+  return (
+    <section className="card" aria-label="Utseende">
+      <div className="card-h">
+        Utseende
+        {pref === 'auto' && <span className="r">Följer telefonen</span>}
+      </div>
+      <Segmented options={THEME_OPTIONS} value={pref} onChange={setPref} />
+    </section>
   );
 }

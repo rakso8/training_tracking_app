@@ -15,6 +15,15 @@
     <meta name="color-scheme" content="light dark" />
     <!-- Initial status bar color; src/lib/themeColor.ts keeps it in step with --header at runtime. -->
     <meta name="theme-color" content="#E7EAF1" />
+    <script>
+      // Pick light/dark before the first paint (same rule as src/lib/theme.ts), so there is no flash.
+      (function () {
+        var p = localStorage.getItem('traning.theme');
+        var t = p === 'light' || p === 'dark' ? p : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        document.documentElement.style.colorScheme = t;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

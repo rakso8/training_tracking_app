@@ -1,7 +1,10 @@
 /*
  * The app's whole palette. Every color in the app comes from this file.
  * To change a color: edit its hex value here, in both the light row (:root)
- * and the dark row (the prefers-color-scheme block). Nothing else needs to change.
+ * and the dark row (:root[data-theme="dark"]). Nothing else needs to change.
+ *
+ * Which row is used: src/lib/theme.ts sets data-theme on <html>, following the
+ * phone's setting or the choice under Inställningar → Utseende.
  *
  * Session types store a token *name* (hantel, kondition, type-3 …) and the UI uses
  * var(--<name>), var(--on-<name>) and, if it exists, var(--<name>-ink).
@@ -50,47 +53,46 @@
   --on-type-6: #FFFFFF;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0A0C1A;
-    --card: #141730;
-    --border: #262A4A;
-    --header: #1B1E33;
-    --text: #F1F2FA;
-    --text2: #9EA3C6;
-    --text3: #4C5178;
-    --fill: #1C2040;
-    --fill2: #2A2F55;
-    --segment-on: #353B66;
-    --accent: #FCFCC6;
-    --on-accent: #13173D;
+/* Dark: neutral greys; color is kept for meaning (session types, rest days, accent). */
+:root[data-theme="dark"] {
+  --bg: #161618;
+  --card: #222225;
+  --border: #333337;
+  --header: #1D1D20;
+  --text: #F2F2F4;
+  --text2: #A1A1A8;
+  --text3: #5E5E66;
+  --fill: #2A2A2E;
+  --fill2: #3A3A3F;
+  --segment-on: #4A4A50;
+  --accent: #FCFCC6;
+  --on-accent: #1A1A1C;
 
-    --hantel: #6F8CEB;
-    --on-hantel: #FFFFFF;
-    --kondition: #84D1D1;
-    --on-kondition: #0A0C1A;
-    --kondition-ink: #84D1D1;
-    --rest: #34341F;
-    --on-rest: #FCFCC6;
-    --away: #4C5178;
+  --hantel: #6F8CEB;
+  --on-hantel: #FFFFFF;
+  --kondition: #84D1D1;
+  --on-kondition: #161618;
+  --kondition-ink: #84D1D1;
+  --rest: #34341F;
+  --on-rest: #FCFCC6;
+  --away: #5E5E66;
 
-    --chart-line: #6F8CEB;
-    --positive: #A0E3E2;
-    --danger: #FF7A8A;
+  --chart-line: #6F8CEB;
+  --positive: #A0E3E2;
+  --danger: #FF7A8A;
 
-    --tab-inactive: #666C94;
-    --tab-bar: rgba(10, 12, 26, .9);
-    --scrim: rgba(0, 0, 0, .55);
-    --segment-shadow: rgba(0, 0, 0, .4);
-    --switch-knob: #FFFFFF;
+  --tab-inactive: #7C7C84;
+  --tab-bar: rgba(22, 22, 24, .9);
+  --scrim: rgba(0, 0, 0, .55);
+  --segment-shadow: rgba(0, 0, 0, .4);
+  --switch-knob: #FFFFFF;
 
-    --type-3: #B3A6EA;
-    --type-4: #F0B987;
-    --type-5: #8CCBA5;
-    --type-6: #E899B5;
-    --on-type-3: #13173D;
-    --on-type-4: #13173D;
-    --on-type-5: #13173D;
-    --on-type-6: #13173D;
-  }
+  --type-3: #B3A6EA;
+  --type-4: #F0B987;
+  --type-5: #8CCBA5;
+  --type-6: #E899B5;
+  --on-type-3: #1A1A1C;
+  --on-type-4: #1A1A1C;
+  --on-type-5: #1A1A1C;
+  --on-type-6: #1A1A1C;
 }

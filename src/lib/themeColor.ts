@@ -7,5 +7,5 @@ export function syncThemeColor() {
     if (c) meta.content = c;
   };
   apply();
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply);
+  window.addEventListener('themechange', apply);
 }

@@ -103,37 +103,39 @@ The chosen look is **"H · Klar"** in [`design/mockups.html`](design/mockups.htm
 
 **All colors are theme tokens, defined in one file, so the palette can be changed later by editing hex values in one place.**
 
-- Put every color in a single file, `src/theme/colors.css`, as CSS custom properties: the light values in `:root`, the dark values in `@media (prefers-color-scheme: dark) { :root { … } }`.
+- Put every color in a single file, `src/theme/colors.css`, as CSS custom properties: the light values in `:root`, the dark values in `:root[data-theme="dark"]`.
+- **Light/dark choice:** Inställningar (the ⋯ button on Idag) → Utseende: **Auto** (follows the phone, default), **Ljust** or **Mörkt**. Stored on the device only, not in backups. The app sets `data-theme` on `<html>` before the first paint.
+- **Dark mode is neutral dark grey**, not blue: grey backgrounds, cards and borders; color stays only where it carries meaning (session types, rest days, accent).
 - Components, CSS and charts use only token names (`var(--accent)`), never hex values. Chart.js reads the tokens with `getComputedStyle` when it draws, and redraws when the color scheme changes.
 - Session types store a **token name** in their `color` field (seeded: `hantel`, `kondition`), not a hex value, so changing the theme file recolors them everywhere. A new session type gets the next free spare token (`type-3` … `type-6`).
 - Changing the palette later = edit the hex values in `colors.css` (both the light and the dark row). Nothing else changes.
 
 | Token | Used for | Light | Dark |
 |---|---|---|---|
-| `--bg` | Screen background | `#F7F8FB` | `#0A0C1A` |
-| `--card` | Cards, sheets' inner cards, header buttons | `#FFFFFF` | `#141730` |
-| `--border` | 1 px card borders and dividers | `#E3E6EF` | `#262A4A` |
-| `--header` | Screen header band | `#E7EAF1` | `#1B1E33` |
-| `--text` | Main text and numbers | `#13173D` | `#F1F2FA` |
-| `--text2` | Secondary text, card headings | `#5D6283` | `#9EA3C6` |
-| `--text3` | Faint text, future days, chart dots | `#A7ABC4` | `#4C5178` |
-| `--fill` | Segmented control track, empty bars | `#EEF0F6` | `#1C2040` |
-| `--fill2` | Progress bar track, off switches | `#DCE0EB` | `#2A2F55` |
-| `--segment-on` | Selected segment | `#FFFFFF` | `#353B66` |
+| `--bg` | Screen background | `#F7F8FB` | `#161618` |
+| `--card` | Cards, sheets' inner cards, header buttons | `#FFFFFF` | `#222225` |
+| `--border` | 1 px card borders and dividers | `#E3E6EF` | `#333337` |
+| `--header` | Screen header band | `#E7EAF1` | `#1D1D20` |
+| `--text` | Main text and numbers | `#13173D` | `#F2F2F4` |
+| `--text2` | Secondary text, card headings | `#5D6283` | `#A1A1A8` |
+| `--text3` | Faint text, future days, chart dots | `#A7ABC4` | `#5E5E66` |
+| `--fill` | Segmented control track, empty bars | `#EEF0F6` | `#2A2A2E` |
+| `--fill2` | Progress bar track, off switches | `#DCE0EB` | `#3A3A3F` |
+| `--segment-on` | Selected segment | `#FFFFFF` | `#4A4A50` |
 | `--accent` | Primary buttons, selected chips, today ring, goal bar | `#2B338E` | `#FCFCC6` |
-| `--on-accent` | Text on accent | `#FFFFFF` | `#13173D` |
+| `--on-accent` | Text on accent | `#FFFFFF` | `#1A1A1C` |
 | `--hantel` (`type-hantel`) | Hantelträning | `#4D6DD1` | `#6F8CEB` |
 | `--on-hantel` | Icon/text on Hantelträning fill | `#FFFFFF` | `#FFFFFF` |
 | `--kondition` (`type-kondition`) | Kondition | `#84D1D1` | `#84D1D1` |
-| `--on-kondition` | Icon/text on Kondition fill | `#13173D` | `#0A0C1A` |
+| `--on-kondition` | Icon/text on Kondition fill | `#13173D` | `#161618` |
 | `--kondition-ink` | Kondition icon/text on white (unselected toggle) | `#3A9C9C` | `#84D1D1` |
 | `--rest` | Vila (rest day) | `#FCFCC6` | `#34341F` |
 | `--on-rest` | Moon icon on rest tile | `#8E8A45` | `#FCFCC6` |
-| `--away` | Borta stripes | `#A7ABC4` | `#4C5178` |
+| `--away` | Borta stripes | `#A7ABC4` | `#5E5E66` |
 | `--chart-line` | Weight line (7-day average) | `#4D6DD1` | `#6F8CEB` |
 | `--positive` | Weight going down (−0,3 kg) | `#2B338E` | `#A0E3E2` |
-| `--tab-inactive` | Inactive tab icons/labels | `#8E93AD` | `#666C94` |
-| `--tab-bar` | Translucent tab bar (with `backdrop-filter: blur(20px) saturate(180%)`) | `rgba(255,255,255,.92)` | `rgba(10,12,26,.9)` |
+| `--tab-inactive` | Inactive tab icons/labels | `#8E93AD` | `#7C7C84` |
+| `--tab-bar` | Translucent tab bar (with `backdrop-filter: blur(20px) saturate(180%)`) | `rgba(255,255,255,.92)` | `rgba(22,22,24,.9)` |
 | `--type-3` … `--type-6` | Spare colors for new session types | `#9B8AD8`, `#E3A36B`, `#6FB58C`, `#D97A9B` | `#B3A6EA`, `#F0B987`, `#8CCBA5`, `#E899B5` |
 
 How the day states are drawn (week tiles, calendar, markers):

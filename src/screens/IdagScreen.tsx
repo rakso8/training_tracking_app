@@ -23,7 +23,7 @@ export function IdagScreen() {
               <h1 className="h-title">Idag</h1>
               <div className="h-sub">{formatLongDate(today)}</div>
             </div>
-            <button className="h-btn sm press" aria-label="Data och backup" onClick={() => setBackupOpen(true)}>
+            <button className="h-btn sm press" aria-label="Inställningar" onClick={() => setBackupOpen(true)}>
               <Icon name="more" size={18} />
             </button>
           </div>
