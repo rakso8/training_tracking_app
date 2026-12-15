@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training app: Stage 2 mockups (approved)</title>
+<style>
+/* =====================================================================
+   Page chrome (not part of the app)
+   ===================================================================== */
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #E8E8ED; color: #1d1d1f;
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; }
+body.pdark { background: #0b0b0c; color: #f5f5f7; }
+.pg { max-width: 1560px; margin: 0 auto; padding: 26px 24px 60px; }
+.pg h1 { font-size: 28px; letter-spacing: -.022em; margin: 0 0 6px; line-height: 1.15; }
+.lead { font-size: 15.5px; color: #6e6e73; max-width: 900px; margin: 0; }
+body.pdark .lead, body.pdark .pmuted { color: #a1a1a6; }
+.pmuted { color: #6e6e73; }
+.pctl { position: sticky; top: 0; z-index: 100; margin: 14px -24px 0; padding: 10px 24px;
+  display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center;
+  background: rgba(232,232,237,.86); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
+  border-bottom: 1px solid rgba(0,0,0,.07); }
+body.pdark .pctl { background: rgba(11,11,12,.84); border-color: rgba(255,255,255,.08); }
+.pctl .grp { display: flex; align-items: center; gap: 8px; }
+.pctl .lb { font-size: 11px; font-weight: 600; color: #6e6e73; text-transform: uppercase; letter-spacing: .05em; }
+.sp { display: inline-flex; flex-wrap: wrap; background: rgba(120,120,128,.16); border-radius: 9px; padding: 2px; }
+.sp button { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 500; padding: 5px 11px; border-radius: 7px; color: inherit; cursor: pointer; white-space: nowrap; }
+.sp button.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.14); font-weight: 600; }
+body.pdark .sp button.on { background: #636366; }
+.sp .sep { width: 1px; background: rgba(120,120,128,.35); margin: 5px 5px; }
+.pinfo { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: 14px; margin: 16px 0 0; }
+@media (max-width: 980px) { .pinfo { grid-template-columns: 1fr; } }
+.pbox { background: #fff; border-radius: 14px; padding: 14px 18px; font-size: 14px; }
+body.pdark .pbox { background: #1c1c1e; }
+.pbox h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #6e6e73; }
+.pbox p { margin: 4px 0; }
+.pbox ul { margin: 6px 0; padding-left: 18px; }
+.pbox li { margin: 3px 0; }
+.choice + .choice { margin-top: 12px; }
+.choice .ct { font-weight: 650; font-size: 14px; margin-bottom: 6px; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.opt { border: 1.5px solid rgba(120,120,128,.25); border-radius: 10px; padding: 8px 11px; cursor: pointer; text-align: left;
+  font: inherit; font-size: 13px; line-height: 1.38; background: none; color: inherit; }
+.opt.on { border-color: #2B338E; background: rgba(43,51,142,.06); }
+body.pdark .opt.on { border-color: #FCFCC6; background: rgba(252,252,198,.06); }
+.opt b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+.rec { display: inline-block; font-size: 10.5px; font-weight: 700; color: #fff; background: #34c759; border-radius: 5px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
+.stage { display: flex; flex-direction: column; gap: 30px; align-items: center; padding: 26px 0 10px; }
+.stage.row { flex-direction: row; justify-content: center; flex-wrap: wrap; align-items: flex-start; }
+.stage.nofit { align-items: flex-start; overflow-x: auto; }
+.flabel { font-size: 12px; font-weight: 600; color: #6e6e73; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 10px 4px; }
+.answer { margin-top: 26px; max-width: 900px; }
+
+/* =====================================================================
+   App tokens: copied from src/theme/colors.css (light = .tk, dark = .tk.dark)
+   ===================================================================== */
+.tk {
+  --bg:#F7F8FB; --card:#FFFFFF; --border:#E3E6EF; --header:#E7EAF1; --text:#13173D; --text2:#5D6283; --text3:#A7ABC4;
+  --fill:#EEF0F6; --fill2:#DCE0EB; --segment-on:#FFFFFF; --accent:#2B338E; --on-accent:#FFFFFF;
+  --hantel:#4D6DD1; --on-hantel:#FFFFFF; --kondition:#84D1D1; --on-kondition:#13173D; --kondition-ink:#3A9C9C;
+  --rest:#FCFCC6; --on-rest:#8E8A45; --away:#A7ABC4; --chart-line:#4D6DD1; --positive:#2B338E; --danger:#C2364B;
+  --tab-inactive:#8E93AD; --tab-bar:rgba(255,255,255,.92); --scrim:rgba(0,0,0,.38); --segment-shadow:rgba(0,0,0,.1); --switch-knob:#FFFFFF;
+}
+.tk.dark {
+  --bg:#161618; --card:#222225; --border:#333337; --header:#1D1D20; --text:#F2F2F4; --text2:#A1A1A8; --text3:#5E5E66;
+  --fill:#2A2A2E; --fill2:#3A3A3F; --segment-on:#4A4A50; --accent:#FCFCC6; --on-accent:#1A1A1C;
+  --hantel:#6F8CEB; --on-hantel:#FFFFFF; --kondition:#84D1D1; --on-kondition:#161618; --kondition-ink:#84D1D1;
+  --rest:#34341F; --on-rest:#FCFCC6; --away:#5E5E66; --chart-line:#6F8CEB; --positive:#A0E3E2; --danger:#FF7A8A;
+  --tab-inactive:#7C7C84; --tab-bar:rgba(22,22,24,.9); --scrim:rgba(0,0,0,.55); --segment-shadow:rgba(0,0,0,.4); --switch-knob:#FFFFFF;
+}
+.tk { background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.35; letter-spacing: -.008em; font-variant-numeric: tabular-nums;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI Variable Text", "Segoe UI", sans-serif; text-align: left; }
+:where(.tk) button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* =====================================================================
+   App components: same class names and values as src/theme/app.css
+   ===================================================================== */
+.ic { display: block; flex: none; }
+.grow { flex: 1; min-width: 0; }
+.header { position: relative; overflow: hidden; background: var(--header); border-bottom: 1px solid var(--border); padding: 1rem 1.25rem 1.5rem; }
+.h-in { position: relative; z-index: 1; }
+.h-top { display: flex; justify-content: space-between; align-items: flex-end; gap: .75rem; }
+.h-title { font-size: 1.875rem; font-weight: 650; letter-spacing: -.028em; line-height: 1.1; margin: 0; }
+.h-sub { font-size: .875rem; color: var(--text2); margin-top: .2rem; }
+.h-label { font-size: .6875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); margin-top: 1.5rem; }
+.h-row { display: flex; align-items: center; gap: .5rem; margin-top: .375rem; }
+.h-big { font-size: 3.75rem; font-weight: 600; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+.h-big small { font-size: 1.25rem; font-weight: 500; color: var(--text2); margin-left: .3rem; letter-spacing: 0; }
+.h-btn { width: 2.75rem; height: 2.75rem; border-radius: 10px; flex: none; background: var(--card); border: 1px solid var(--border); color: var(--text); display: grid; place-items: center; }
+.h-btn.sm { width: 2rem; height: 2rem; border-radius: 7px; }
+.h-btn.dis { opacity: .35; }
+.h-chev { display: flex; gap: .375rem; }
+.h-bar { height: 6px; border-radius: 3px; background: var(--fill2); margin-top: .875rem; overflow: hidden; }
+.h-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.h-goal { display: flex; align-items: baseline; gap: .5rem; margin-top: 1.375rem; }
+.h-goal .h-big { font-size: 3rem; }
+.h-goal .u { font-size: 1.0625rem; color: var(--text2); }
+.h-goal .ok { color: var(--accent); align-self: center; }
+.h-meta { font-size: .875rem; color: var(--text2); margin-top: .5rem; }
+.h-meta b { color: var(--positive); font-weight: 600; }
+.hstats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 1.375rem; }
+.hstats > div + div { border-left: 1px solid var(--border); padding-left: .875rem; }
+.hstats .v { font-size: 1.875rem; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+.hstats .s { font-size: .75rem; color: var(--text2); margin-top: .375rem; }
+.body { padding-top: .875rem; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin: 0 1rem .75rem; padding: .875rem 1rem; }
+.card.tight { padding-top: .125rem; padding-bottom: .125rem; }
+.card-h { display: flex; align-items: center; gap: .45rem; min-height: 1.25rem; font-size: .75rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text2); }
+.card-h .r { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: .8125rem; display: flex; align-items: center; gap: .5rem; }
+.muted { color: var(--text2); }
+.meta { font-size: .8125rem; color: var(--text2); }
+.seg { display: flex; background: var(--fill); border-radius: 8px; padding: 2px; margin: .75rem 0 .625rem; }
+.seg button { flex: 1; text-align: center; font-size: .875rem; font-weight: 500; padding: .45rem 0; border-radius: 6px; color: var(--text2); min-height: 2.25rem; }
+.seg button.on { background: var(--segment-on); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px var(--segment-shadow), 0 0 0 .5px var(--segment-shadow); }
+.mini-seg { display: flex; background: var(--fill); border-radius: 8px; padding: 2px; }
+.mini-seg button { padding: .3rem .7rem; border-radius: 6px; font-size: .8125rem; font-weight: 500; color: var(--text2); min-height: 1.75rem; }
+.mini-seg button.on { background: var(--segment-on); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px var(--segment-shadow); }
+.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.toggle { height: 2.75rem; border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; gap: .5rem; padding: 0 .75rem; font-size: .9375rem; font-weight: 500; }
+.toggle .ic { color: var(--c-ink); }
+.toggle.on { background: var(--c); border-color: var(--c); color: var(--c-on); }
+.toggle.on .ic { color: var(--c-on); }
+.toggle .ck { margin-left: auto; }
+.ex-row { display: flex; align-items: center; gap: .5rem; padding: .7rem 0; }
+.ex-row + .ex-row { border-top: 1px solid var(--border); }
+.ex-row:last-child { padding-bottom: 0; }
+.ex-row .n { font-size: 1rem; font-weight: 500; }
+.sets { display: flex; gap: .25rem; flex-wrap: wrap; justify-content: flex-end; }
+.sets span { min-width: 2rem; height: 1.875rem; padding: 0 .375rem; border: 1px solid var(--border); border-radius: 6px; display: grid; place-items: center; font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.note { font-size: .9375rem; line-height: 1.4; margin-top: .5rem; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+.wd { display: flex; flex-direction: column; align-items: center; }
+.wd .l { font-size: .6875rem; font-weight: 600; color: var(--text2); margin-bottom: .45rem; letter-spacing: .04em; }
+.wd .w { font-size: .75rem; font-weight: 600; margin-top: .45rem; min-height: 1em; }
+.tile { width: 2.5rem; height: 2.5rem; border-radius: 6px; position: relative; overflow: hidden; display: grid; place-items: center; }
+.tile.unlogged { box-shadow: inset 0 0 0 1px var(--border); }
+.tile.rest { background: var(--rest); color: var(--on-rest); }
+.tile.away { background: repeating-linear-gradient(135deg, var(--away) 0 2px, transparent 2px 6px); }
+.tile.today { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--accent); }
+.tile.unlogged.today { box-shadow: inset 0 0 0 1px var(--border), 0 0 0 2px var(--card), 0 0 0 3.5px var(--accent); }
+.tile .corner-a { position: absolute; left: 3px; top: 3px; }
+.tile .corner-b { position: absolute; right: 3px; bottom: 3px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 0 1.25rem .875rem; }
+.sheet-head h2 { font-size: 1.25rem; font-weight: 650; letter-spacing: -.02em; margin: 0; }
+.x-btn { width: 1.875rem; height: 1.875rem; border-radius: 7px; border: 1px solid var(--border) !important; display: grid; place-items: center; color: var(--text2); flex: none; }
+.picker { display: flex; gap: .375rem; padding: 0 1rem .75rem; overflow-x: auto; scrollbar-width: none; }
+.picker button { padding: .5rem .8rem; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-size: .875rem; font-weight: 500; flex: none; white-space: nowrap; min-height: 2.25rem; }
+.picker button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.stepper { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; height: 2.5rem; flex: none; background: var(--card); }
+.stepper > b { width: 2.6rem; height: 100%; display: grid; place-items: center; }
+.stepper i { width: 1px; height: 1.25rem; background: var(--border); }
+.switch { width: 3.1875rem; height: 1.9375rem; border-radius: 1rem; background: var(--fill2); position: relative; flex: none; display: inline-block; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 1.6875rem; height: 1.6875rem; border-radius: 50%; background: var(--switch-knob); box-shadow: 0 2px 6px var(--segment-shadow), 0 1px 1px var(--segment-shadow); }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(1.25rem); }
+.sheet-meta { font-size: .8125rem; color: var(--text2); padding: .125rem 1.25rem .75rem; margin: 0; line-height: 1.4; }
+.primary { display: flex; align-items: center; justify-content: center; gap: .5rem; width: calc(100% - 2rem); margin: 0 1rem; height: 3.125rem; border-radius: 8px; background: var(--accent) !important; color: var(--on-accent) !important; font-weight: 600 !important; font-size: 1rem; }
+.danger-link { display: block; width: calc(100% - 2rem); margin: .25rem 1rem 0; height: 2.75rem; border-radius: 8px; color: var(--danger) !important; font-weight: 600 !important; font-size: .9375rem; text-align: center; }
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.steps li { display: flex; align-items: center; gap: .75rem; padding: .7rem 0; font-size: .9375rem; counter-increment: s; }
+.steps li + li { border-top: 1px solid var(--border); }
+.steps li::before { content: counter(s); width: 1.625rem; height: 1.625rem; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--fill); font-size: .8125rem; font-weight: 700; }
+.fex { display: flex; padding: .55rem 0; font-size: .9375rem; }
+.fex + .fex { border-top: 1px solid var(--border); }
+.fex b { font-weight: 600; }
+.dl { display: flex; gap: .875rem; padding: .7rem 0; font-size: .9375rem; align-items: baseline; }
+.dl + .dl { border-top: 1px solid var(--border); }
+.dl .d { width: 2.125rem; flex: none; color: var(--text2); font-weight: 600; font-size: .8125rem; }
+
+/* ---------- new in Stage 2: charts, legends, personal bests, month list ---------- */
+.chart { display: block; overflow: visible; }
+.chart text { font-family: inherit; }
+.chart .cg { stroke: var(--border); stroke-width: .7; stroke-dasharray: 2 3; }
+.chart .ct { font-size: 10px; fill: var(--text2); }
+.chart .cd { fill: var(--text3); }
+.chart .cd-l { fill: none; stroke: var(--text3); stroke-width: 1; }
+.chart .cw-l { fill: none; stroke: var(--chart-line); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.chart .ca { fill: none; stroke: var(--chart-line); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.chart .ca.b { stroke-width: 2.5; }
+.chart .cgoal { stroke: var(--text3); stroke-width: 1.3; stroke-dasharray: 5 4; }
+.chart .clast { fill: var(--chart-line); stroke: var(--card); stroke-width: 2; }
+.chart .cbase { stroke: var(--border); stroke-width: 1; }
+.chart .cval { font-size: 10.5px; font-weight: 600; fill: var(--text); }
+.chart .cmark { fill: var(--accent); font-weight: 700; }
+.chart .cpb { fill: var(--card); stroke: var(--accent); stroke-width: 2; }
+.chart .hm-e { fill: var(--fill); }
+.chart .hm-u { fill: none; stroke: var(--border); stroke-width: 1; }
+.chart .hm-r { fill: var(--rest); stroke: color-mix(in srgb, var(--on-rest) 30%, transparent); stroke-width: .8; }
+.chart .hm-a { fill: var(--away); opacity: .5; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: .75rem; font-size: .75rem; color: var(--text2); }
+.legend span { display: flex; align-items: center; gap: 5px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+.legend i.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); }
+.legend i.ln { width: 16px; height: 3px; border-radius: 2px; background: var(--chart-line); }
+.legend i.dash { width: 16px; height: 0; border-radius: 0; border-top: 1.5px dashed var(--text3); }
+.legend .r { margin-left: auto; }
+.pb-row { display: flex; align-items: flex-end; gap: .75rem; margin-top: .625rem; }
+.pb-v { font-size: 2.125rem; font-weight: 600; letter-spacing: -.03em; line-height: 1; white-space: nowrap;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+.pb-v small { font-size: .9375rem; color: var(--text2); font-weight: 500; margin-left: .25rem; letter-spacing: 0; }
+.pb-meta { font-size: .8125rem; color: var(--text2); margin-top: .625rem; }
+.mk { display: inline-block; width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.mrow { display: flex; align-items: baseline; padding: .6rem 0; font-size: .9375rem; border-top: 1px solid var(--border); }
+.mrow.mh { font-size: .6875rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text2); border-top: 0; padding: .625rem 0 .4rem; }
+.mrow .c { width: 3.5rem; text-align: right; font-weight: 600; }
+.mrow .c2 { width: 5.5rem; text-align: right; color: var(--text2); }
+.mrow.mh .c, .mrow.mh .c2 { font-weight: 600; color: var(--text2); }
+.mrow .cur { font-weight: 650; }
+.mrow small { font-size: .75rem; color: var(--text2); margin-left: .35rem; font-weight: 400; }
+.lastrows { margin-top: .5rem; }
+.lastrows .ex-row { padding: .5rem 0; }
+.lastrows .n { font-size: .875rem !important; color: var(--text2); font-weight: 500; }
+
+/* ---------- calendar (Månad) ---------- */
+.calh, .calg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calh span { font-size: .6875rem; font-weight: 600; color: var(--text2); padding: 2px 0 6px; letter-spacing: .04em; text-align: center; }
+.cel { height: 42px; border-radius: 6px; display: grid; place-items: center; font-size: 15px; font-weight: 500; position: relative; overflow: hidden; }
+.cel .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; }
+.cel.tr { font-weight: 650; }
+.cel.r { background: color-mix(in srgb, var(--rest) 55%, transparent); color: var(--text2); }
+.cel.u { color: var(--text2); box-shadow: inset 0 0 0 1px var(--border); }
+.cel.a { color: var(--text2); background: repeating-linear-gradient(135deg, var(--fill2) 0 2px, transparent 2px 6px); }
+.cel.f { color: var(--text3); }
+.cel.today { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--accent); }
+.cel.u.today { box-shadow: inset 0 0 0 1px var(--border), 0 0 0 2px var(--card), 0 0 0 3.5px var(--accent); }
+.cal-lg .calh span { text-align: left; padding-left: .6rem; }
+.cal-lg .calg { gap: 6px; }
+.cal-lg .cel { height: 5.25rem; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; padding: .5rem .6rem .55rem; }
+.cal-lg .cel .dn { font-size: .9375rem; }
+.cal-lg .cel .cw { font-size: .75rem; font-weight: 500; color: var(--text2); text-align: right; }
+.cal-lg.editable .cel:not(.f):hover { outline: 1.5px solid var(--text3); outline-offset: 1px; }
+.cal-lg .cel.hover { outline: 1.5px solid var(--text2); outline-offset: 1px; }
+
+/* =====================================================================
+   Phone shell (mockup only)
+   ===================================================================== */
+.phone { width: 390px; height: 844px; margin: 11px; border-radius: 55px; position: relative; overflow: hidden;
+  box-shadow: 0 0 0 10px #161618, 0 0 0 11.5px #3a3a3c, 0 34px 70px rgba(0,0,0,.28); }
+.p-screen { position: absolute; inset: 0; overflow-y: auto; padding-bottom: 104px; scrollbar-width: none; }
+.p-screen::-webkit-scrollbar { display: none; }
+.phone .header { padding-top: 0; }
+.island { position: absolute; left: 50%; top: 11px; width: 124px; height: 36px; margin-left: -62px; background: #000; border-radius: 20px; z-index: 40; }
+.status { height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 4px 30px 0 46px; font-weight: 600; font-size: 17px; letter-spacing: -.02em; margin: 0 -1.25rem; }
+.sicons { display: flex; gap: 6px; align-items: center; }
+.homebar { position: absolute; bottom: 8px; left: 50%; width: 136px; height: 5px; margin-left: -68px; border-radius: 3px; background: var(--text); z-index: 45; }
+.p-tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; display: flex; z-index: 20; background: var(--tab-bar);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); border-top: 1px solid var(--border); }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-top: 7px; font-size: 10px; font-weight: 500; letter-spacing: .01em; color: var(--tab-inactive); }
+.tab.on { color: var(--accent); }
+
+/* =====================================================================
+   Desktop layout (new in Stage 2)
+   ===================================================================== */
+.win { position: relative; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.2), 0 30px 70px rgba(0,0,0,.25); }
+.titlebar { height: 32px; flex: none; display: flex; align-items: center; gap: 8px; padding-left: 12px; background: var(--card); border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text2); }
+.titlebar .wc { margin-left: auto; display: flex; }
+.titlebar .wc span { width: 46px; height: 32px; display: grid; place-items: center; }
+.appico { width: 16px; height: 16px; border-radius: 4px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; flex: none; }
+.d-app { flex: 1; min-height: 0; display: grid; grid-template-columns: 232px minmax(0, 1fr); position: relative; }
+.side { background: var(--card); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px 10px 12px; gap: 2px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 15px; padding: 4px 10px 18px; letter-spacing: -.01em; }
+.brand .appico { width: 28px; height: 28px; border-radius: 7px; }
+.nav { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+.nav .ic { color: var(--text2); }
+.nav.on { background: var(--fill); font-weight: 600; }
+.nav.on .ic { color: var(--accent); }
+.side .div { height: 1px; background: var(--border); margin: 6px 10px; }
+.side .fillv { flex: 1; }
+.d-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
+.topbar { height: 52px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 24px; background: var(--card); border-bottom: 1px solid var(--border); font-size: 13px; }
+.tb-src { display: flex; align-items: center; gap: 8px; color: var(--text2); }
+.tb-btn { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; border: 1px solid var(--border) !important; border-radius: 8px; font-weight: 600 !important; font-size: 13px; background: var(--card) !important; }
+.tb-btn.pri { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent) !important; }
+.tb-lock { display: flex; align-items: center; gap: 8px; height: 32px; font-weight: 600; border-left: 1px solid var(--border); margin-left: 6px; padding-left: 16px; }
+.tb-lock .ic { color: var(--text2); }
+.tb-lock.on .ic { color: var(--accent); }
+.switch.sm { width: 2.5rem; height: 1.5rem; }
+.switch.sm::after { width: 1.25rem; height: 1.25rem; }
+.switch.sm[aria-checked="true"]::after { transform: translateX(1rem); }
+.switch.focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tb-changes { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.tb-changes .dot { width: 8px; height: 8px; border-radius: 4px; background: var(--accent); }
+.d-scroll { flex: 1; overflow-y: auto; min-height: 0; }
+.d-head { padding: 1.75rem 2rem 1.5rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+.d-head.stack { display: block; }
+.d-titlerow { display: flex; align-items: center; gap: 1.25rem; }
+.d-head:not(.stack) .h-goal { margin-top: 0; }
+.d-goal { width: 17rem; }
+.dstats { display: flex; }
+.dstats > div { padding: 0 1.5rem; min-width: 8rem; }
+.dstats > div + div { border-left: 1px solid var(--border); }
+.dstats > div:last-child { padding-right: 0; }
+.d-head.stack .dstats { margin-top: 1.375rem; }
+.d-head.stack .dstats > div:first-child { padding-left: 0; }
+.dstats .v { font-size: 1.875rem; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+.dstats .v small { font-size: 1rem; color: var(--text2); font-weight: 500; margin-left: .2rem; letter-spacing: 0; }
+.dstats .s { font-size: .75rem; color: var(--text2); margin-top: .375rem; }
+.d-body { padding: 1.5rem 2rem 2.5rem; display: grid; gap: 1rem; align-items: start; }
+.d-body .card { margin: 0; }
+.d-body .span { grid-column: 1 / -1; }
+.dcol { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.dweek { display: grid; grid-template-columns: repeat(7, 1fr); gap: .75rem; }
+.dwd { display: flex; flex-direction: column; align-items: center; gap: .45rem; padding: .25rem 0; border-radius: 8px; }
+.dwd .l { font-size: .75rem; font-weight: 600; color: var(--text2); letter-spacing: .02em; }
+.dwd .w { font-size: .875rem; font-weight: 600; min-height: 1.2em; }
+.tile.lg { width: 3.5rem; height: 3.5rem; border-radius: 8px; }
+.dday { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: 1rem; padding: .75rem 0; }
+.dday + .dday { border-top: 1px solid var(--border); }
+.dday .d { font-size: .8125rem; font-weight: 600; color: var(--text2); padding-top: .4rem; }
+.exl { display: flex; align-items: center; gap: .5rem; padding: .2rem 0; }
+.exl .n { font-size: .9375rem; font-weight: 500; flex: 1; }
+.dday .dn { font-size: .8125rem; color: var(--text2); margin-top: .3rem; }
+.tbl { width: 100%; border-collapse: collapse; font-size: .9375rem; margin-top: .25rem; }
+.tbl th { font-size: .6875rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text2); text-align: right; padding: .5rem .75rem .6rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.tbl th:first-child, .tbl td:first-child { text-align: left; padding-left: 0; }
+.tbl th:last-child, .tbl td:last-child { padding-right: 0; }
+.tbl td { text-align: right; padding: .6rem .75rem; border-bottom: 1px solid var(--border); }
+.tbl tbody tr:last-child td { border-bottom: 0; }
+.tbl tfoot td { font-weight: 650; border-top: 1px solid var(--border); border-bottom: 0; }
+.tbl .cur td:first-child { font-weight: 650; }
+.tbl .mut { color: var(--text2); }
+.tbl .pos { color: var(--positive); font-weight: 600; }
+.tbl th .mk { margin-right: 5px; vertical-align: 0; }
+/* dialogs and popover */
+.scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 30; }
+.dlg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 28rem; max-height: calc(100% - 4rem);
+  background: var(--bg); border-radius: 14px; z-index: 31; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.3); }
+.dlg .sheet-head { padding: 1.125rem 1.25rem .875rem; }
+.dlg-body { overflow-y: auto; padding-bottom: .25rem; }
+.dlg-foot { display: flex; align-items: center; gap: .5rem; padding: .875rem 1rem; border-top: 1px solid var(--border); background: var(--card); flex: none; }
+.btn { height: 2.25rem; padding: 0 1rem; border-radius: 8px; font-weight: 600 !important; font-size: .875rem; border: 1px solid var(--border) !important; background: var(--card) !important; display: inline-flex; align-items: center; gap: .4rem; }
+.btn.pri { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent) !important; }
+.btn.dtext { border-color: transparent !important; background: none !important; color: var(--danger) !important; padding: 0 .5rem; }
+.file-row { display: flex; align-items: center; gap: .75rem; }
+.file-row .fi { width: 2.5rem; height: 2.5rem; border-radius: 8px; background: var(--fill); display: grid; place-items: center; color: var(--text2); flex: none; }
+.file-row .fn { font-weight: 600; font-size: .9375rem; }
+.imp-sum { font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; margin: .375rem 0 .5rem; line-height: 1.25; }
+.imp-r { display: flex; align-items: center; gap: .625rem; padding: .5rem 0; font-size: .875rem; border-top: 1px solid var(--border); }
+.imp-r .d { width: 5.25rem; font-weight: 600; flex: none; }
+.tag { font-size: .6875rem; font-weight: 600; padding: .15rem .45rem; border-radius: 5px; background: var(--fill); color: var(--text2); width: 5.5rem; text-align: center; flex: none; }
+.tag.new { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.tk.dark .tag.new { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.day-weight .h-big { font-size: 2.5rem; }
+.day-weight .h-big small { font-size: 1rem; }
+.pop { position: absolute; top: 58px; right: 10px; width: 21rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 1rem 1rem .875rem; z-index: 25; box-shadow: 0 12px 32px rgba(0,0,0,.16); }
+.pop::before { content: ""; position: absolute; top: -7px; right: 30px; width: 12px; height: 12px; background: var(--card);
+  border-left: 1px solid var(--border); border-top: 1px solid var(--border); transform: rotate(45deg); }
+.pop h4 { margin: 0 0 .3rem; font-size: .9375rem; font-weight: 650; letter-spacing: -.01em; }
+.pop p { margin: 0 0 .875rem; font-size: .875rem; color: var(--text2); line-height: 1.4; }
+.pop .acts { display: flex; justify-content: flex-end; gap: .5rem; }
+/* browser chrome + welcome */
+.bchrome { flex: none; background: var(--header); border-bottom: 1px solid var(--border); }
+.btabs { height: 38px; display: flex; align-items: flex-end; padding: 0 10px; gap: 4px; }
+.btab { height: 31px; width: 230px; background: var(--card); border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 12px; }
+.btabs .wc { margin-left: auto; display: flex; align-self: stretch; color: var(--text2); }
+.btabs .wc span { width: 46px; display: grid; place-items: center; }
+.baddr { height: 42px; display: flex; align-items: center; gap: 12px; padding: 0 12px; background: var(--card); color: var(--text2); }
+.burl { flex: 1; height: 30px; border-radius: 15px; background: var(--fill); display: flex; align-items: center; gap: 8px; padding: 0 5px 0 14px; font-size: 13px; }
+.burl .host { color: var(--text); }
+.burl .inst { margin-left: auto; width: 26px; height: 22px; border-radius: 6px; display: grid; place-items: center; color: var(--text); box-shadow: 0 0 0 2px var(--accent); }
+.welcome { flex: 1; overflow: auto; display: flex; justify-content: center; align-items: center; padding: 3rem 2rem; }
+.wel { width: 31rem; }
+.wel .appico { width: 4rem; height: 4rem; border-radius: 15px; margin-bottom: 1.25rem; }
+.wel h1 { font-size: 1.875rem; font-weight: 650; letter-spacing: -.028em; line-height: 1.1; margin: 0 0 .5rem; }
+.wel .lead2 { color: var(--text2); font-size: 1rem; line-height: 1.45; margin: 0 0 1.5rem; }
+.wel .primary { width: 100%; margin: 0; }
+.wel .card { margin: 1.25rem 0 0; }
+.hint { display: flex; gap: .75rem; align-items: flex-start; margin-top: 1.125rem; font-size: .875rem; color: var(--text2); line-height: 1.4; }
+.hint .ib { width: 1.75rem; height: 1.5rem; border-radius: 6px; display: grid; place-items: center; box-shadow: 0 0 0 1.5px var(--accent); color: var(--text); flex: none; margin-top: .1rem; }
+</style>
+</head>
+<body>
+<div class="pg">
+  <h1>Training app · Stage 2 mockups <span class="pmuted" style="font-weight:500">· approved 15 Dec 2026</span></h1>
+  <p class="lead">Phone <b>Framsteg</b> and <b>År</b>, and the PC version of <b>Vecka, Månad, Framsteg and År</b>, plus the PC-only states (lock, export reminder, welcome, reading in a backup). Same look as the approved phone screens. All data is made up. Pick a device and a screen below; scroll inside a phone or window to see the rest. The options marked <b>Chosen</b> are the approved ones (written into SPEC.md → Visual design); the others are kept for reference.</p>
+  <div class="pctl" id="ctl"></div>
+  <div class="pinfo" id="info"></div>
+  <div class="stage" id="stage"></div>
+  <div class="pbox answer">
+    <h3>Notes</h3>
+    <ul>
+      <li>The green <b>Chosen</b> label marks the approved option in each A/B box. Click the other one to see the alternative.</li>
+      <li>Fonts: the iPhone uses Apple's SF Pro; on Windows the app uses Segoe UI, which is what you see here on the PC mockups.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   Helpers
+   ===================================================================== */
+const DAY = 864e5;
+const T = s => Date.parse(s + 'T00:00:00Z');
+const S = t => new Date(t).toISOString().slice(0, 10);
+const add = (s, n) => S(T(s) + n * DAY);
+const dow = s => (new Date(T(s)).getUTCDay() + 6) % 7;
+const dnum = s => +s.slice(8, 10);
+const mnum = s => +s.slice(5, 7);
+const MON = ['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
+const MSH = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const WDS = ['Mån','Tis','Ons','Tor','Fre','Lör','Sön'];
+const WDL = ['Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag','Söndag'];
+const WD1 = ['M','T','O','T','F','L','S'];
+const num = (v, d = 1) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d).replace('.', ',');
+const diff = (v, d = 1) => (v < -0.04 ? '−' : v > 0.04 ? '+' : '±') + Math.abs(v).toFixed(d).replace('.', ',');
+const sd = s => `${dnum(s)} ${MSH[mnum(s) - 1]}`;
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+function isoWeek(s) {
+  const d = new Date(T(s)); d.setUTCDate(d.getUTCDate() - dow(s) + 3);
+  const y = Date.UTC(d.getUTCFullYear(), 0, 4);
+  return 1 + Math.round(((d - y) / DAY - 3 + ((new Date(y).getUTCDay() + 6) % 7)) / 7);
+}
+let uid = 0;
+
+/* =====================================================================
+   Sample data (made up). Start 16 Apr 2026, ~90 kg trending down.
+   December matches the approved phone mockups (round 4).
+   Phone has data to "today" 17 Dec; the PC copy is from 14 Dec 21:30.
+   ===================================================================== */
+const START = '2026-04-16', TODAY = '2026-12-17', PC_END = '2026-12-14', GOAL = 84.0, TARGET = 3;
+let seed = 20260416;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const noise = a => (rnd() - .5) * 2 * a;
+const ANCH = [['2026-04-16',90.2],['2026-05-15',89.9],['2026-06-15',89.6],['2026-07-15',89.7],['2026-08-15',89.3],['2026-09-15',89.0],['2026-10-15',88.7],['2026-11-15',88.3],['2026-11-30',87.95]];
+function trend(s) {
+  const t = T(s);
+  for (let i = 1; i < ANCH.length; i++) { const a = T(ANCH[i-1][0]), b = T(ANCH[i][0]); if (t <= b) return ANCH[i-1][1] + (ANCH[i][1] - ANCH[i-1][1]) * (t - a) / (b - a); }
+  return ANCH[ANCH.length - 1][1];
+}
+const DEC_T = {1:'x',2:'r',3:'o',4:'x',5:'a',6:'a',7:'x',8:'o',9:'r',10:'xo',11:'u',12:'o',13:'r',14:'xo',15:'r',16:'o',17:'x'};
+const DEC_W = [87.8,87.9,87.6,87.5,null,null,87.4,87.2,87.3,87.0,null,86.9,87.0,86.9,86.6,86.7,86.4];
+const isAway = s => (s >= '2026-07-06' && s <= '2026-07-19') || (s >= '2026-10-23' && s <= '2026-10-25');
+const PATTERNS = [[0,2,4],[0,2,4],[0,3,5],[1,3,6],[0,2,5],[0,2,4,6],[1,4],[0,3,5]];
+const ALL = [];
+let flip = 0;
+for (let mon = '2026-04-13'; mon <= '2026-11-30'; mon = add(mon, 7)) {
+  const pat = PATTERNS[Math.floor(rnd() * PATTERNS.length)];
+  for (let i = 0; i < 7; i++) {
+    const s = add(mon, i);
+    if (s < START || s >= '2026-12-01') continue;
+    let st;
+    if (isAway(s)) st = 'a';
+    else if (pat.includes(i) || s === START) st = rnd() < .14 ? 'xo' : (flip++ % 2 ? 'o' : 'x');
+    else st = rnd() < (s >= '2026-09-01' ? .18 : .07) ? 'u' : 'r';
+    let w = null;
+    if (st !== 'a' && st !== 'u' && rnd() < .88) w = Math.round((trend(s) + noise(.28)) * 10) / 10;
+    ALL.push({ date: s, st, w });
+  }
+}
+ALL[0].w = 90.2; ALL[0].st = 'x';
+for (let d = 1; d <= 17; d++) ALL.push({ date: `2026-12-${String(d).padStart(2, '0')}`, st: DEC_T[d], w: DEC_W[d - 1] });
+
+const P = s => (T(s) - T(START)) / (T(TODAY) - T(START));
+ALL.forEach(d => {
+  const p = P(d.date), ex = [];
+  if (d.st === 'x' || d.st === 'xo') {
+    const b = Math.min(6, Math.max(2, Math.round(3 + 3.4 * p + noise(.8))));
+    ex.push({ id: 'pull', sets: [b, Math.max(1, b - (rnd() < .5 ? 0 : 1)), Math.max(1, b - 1 - (rnd() < .4 ? 1 : 0))] });
+    const p2 = Math.min(1, p * 1.2), pu = Math.round(8 + 6 * p2 + noise(1.2));
+    ex.push({ id: 'push', sets: [pu, pu - (rnd() < .5 ? 0 : 1), pu - 2] });
+    if (rnd() < .55) { const pl = Math.round((40 + 45 * p2 + noise(8)) / 5) * 5; ex.push({ id: 'plank', sets: [pl, pl - 15] }); }
+    if (rnd() < .45) { const kg = 8 + 2 * Math.min(3, Math.floor(p * 3.6)); const r = 8 + Math.floor(rnd() * 3); ex.push({ id: 'split', sets: [{ kg, r }, { kg, r }, { kg, r: r - 1 }] }); }
+  }
+  if (d.st === 'o' || d.st === 'xo') ex.push({ id: 'bike', min: [30,30,35,40,45][Math.floor(rnd() * 5)], w: Math.round(110 + 24 * p + noise(5)) });
+  d.ex = ex;
+});
+const BY = Object.fromEntries(ALL.map(d => [d.date, d]));
+const setEx = (s, id, v) => { const d = BY[s]; const i = d.ex.findIndex(e => e.id === id); const e = { id, ...v }; i >= 0 ? d.ex[i] = e : d.ex.push(e); };
+setEx('2026-12-10', 'pull', { sets: [7, 6, 5] });
+BY['2026-12-14'].ex = [{ id: 'pull', sets: [6, 5, 5] }, { id: 'bike', min: 30, w: 132 }];
+BY['2026-12-16'].ex = [{ id: 'bike', min: 35, w: 135 }];
+BY['2026-12-17'].ex = [{ id: 'pull', sets: [6, 6, 5] }, { id: 'push', sets: [12, 12, 10] }, { id: 'plank', sets: [60, 45] }];
+BY['2026-12-10'].note = '7 pull-ups i första setet!';
+BY['2026-12-12'].note = 'Snöigt, cyklade inne.';
+const WEEK_NOTES = { '2026-12-07': 'Första gången 7 pull-ups i rad. Missade att logga fredagen, men vilade.' };
+
+function dataset(end) {
+  const list = ALL.filter(d => d.date <= end), map = Object.fromEntries(list.map(d => [d.date, d])), avg = {};
+  for (let s = START; s <= end; s = add(s, 1)) {
+    const ws = []; for (let k = 0; k < 7; k++) { const d = map[add(s, -k)]; if (d && d.w != null) ws.push(d.w); }
+    avg[s] = ws.length ? mean(ws) : null;
+  }
+  const ws = list.filter(d => d.w != null);
+  return { end, list, map, avg, first: ws[0], last: ws[ws.length - 1] };
+}
+const PHONE = dataset(TODAY), PC = dataset(PC_END);
+const hc = d => (d && (d.st === 'x' || d.st === 'xo')) ? 1 : 0;
+const kc = d => (d && (d.st === 'o' || d.st === 'xo')) ? 1 : 0;
+const sc = d => hc(d) + kc(d);
+
+function weeks(ds, n) {
+  const lastMon = add(ds.end, -dow(ds.end)), out = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const m = add(lastMon, -7 * i); let h = 0, k = 0, away = 0;
+    for (let j = 0; j < 7; j++) { const d = ds.map[add(m, j)]; h += hc(d); k += kc(d); if (d && d.st === 'a') away++; }
+    out.push({ mon: m, h, k, away, label: String(isoWeek(m)), mark: i === 0 });
+  }
+  const full = out.filter(w => !w.mark && w.away < 4);
+  out.avg = mean(full.map(w => w.h + w.k));
+  return out;
+}
+function months(ds) {
+  const out = [];
+  for (let m = 1; m <= 12; m++) {
+    const ls = ds.list.filter(d => mnum(d.date) === m), ws = ls.filter(d => d.w != null).map(d => d.w);
+    out.push({ m, h: ls.reduce((a, d) => a + hc(d), 0), k: ls.reduce((a, d) => a + kc(d), 0), r: ls.filter(d => d.st === 'r').length,
+      a: ls.filter(d => d.st === 'a').length, avg: ws.length ? mean(ws) : null, any: ls.length > 0 });
+  }
+  out.forEach((o, i) => { const p = out[i - 1]; o.chg = p && p.avg != null && o.avg != null ? o.avg - p.avg : null; });
+  return out;
+}
+
+/* exercises */
+const EX = {
+  pull:  { name: 'Pull-ups', c: 'var(--hantel)' },
+  push:  { name: 'Armhävningar', c: 'var(--hantel)' },
+  plank: { name: 'Planka', c: 'var(--hantel)' },
+  split: { name: 'Bulgarian split squats', short: 'Split squats', c: 'var(--hantel)' },
+  bike:  { name: 'Cykling', c: 'var(--kondition-ink)' }
+};
+const EX_ORDER = ['pull', 'push', 'plank', 'split', 'bike'];
+const boxes = e => e.id === 'bike' ? [e.min + ' min', e.w + ' W'] : e.id === 'split' ? e.sets.map(s => `${s.kg}×${s.r}`) : e.id === 'plank' ? e.sets.map(s => s + ' s') : e.sets.map(String);
+const summary = e => e.id === 'bike' ? `Cykling ${e.min} min, ${e.w} W` : e.id === 'split' ? `Split squats ${e.sets[0].kg} kg×${e.sets[0].r}` : e.id === 'plank' ? `Planka ${e.sets[0]} s` : `${EX[e.id].name} ${e.sets.join('·')}`;
+function series(ds, id) {
+  const pts = [];
+  ds.list.forEach(d => d.ex && d.ex.forEach(e => {
+    if (e.id !== id) return;
+    const v = id === 'bike' ? e.w : id === 'split' ? Math.max(...e.sets.map(s => s.kg)) : Math.max(...e.sets);
+    const r2 = id === 'split' ? Math.max(...e.sets.map(s => s.r)) : 0;
+    pts.push({ date: d.date, v, r2, e });
+  }));
+  let pb = 0;
+  pts.forEach((p, i) => { if (p.v > pts[pb].v || (p.v === pts[pb].v && p.r2 > pts[pb].r2)) pb = i; });
+  return { pts, pb };
+}
+function pbValue(id, p) {
+  if (id === 'bike') return [p.v, `W · ${p.e.min} min`];
+  if (id === 'split') return [p.v, `kg × ${p.r2}`];
+  if (id === 'plank') return [p.v, 's'];
+  return [p.v, 'reps'];
+}
+const firstText = (id, p) => id === 'bike' ? `${p.v} W` : id === 'split' ? `${p.v} kg` : id === 'plank' ? `${p.v} s` : `${p.v} reps`;
+
+/* =====================================================================
+   Icons (same paths as src/components/Icon.tsx, plus a few new ones)
+   ===================================================================== */
+const I = {
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  week:'<rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M7.5 9v6.5M10.5 9v6.5M13.5 9v6.5M16.5 9v6.5"/>',
+  cal:'<rect x="3" y="4.5" width="18" height="16" rx="3.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13.5h.01M12 13.5h.01M16.5 13.5h.01M7.5 17h.01M12 17h.01" stroke-width="2.6"/>',
+  chart:'<path d="M3 17.5l5.5-5.5 4 3.5L20 8"/><path d="M15 8h5v5"/>',
+  bars:'<path d="M6 20v-8M12 20V5M18 20v-5"/>',
+  dumbbell:'<path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/>',
+  bike:'<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16l3.5-7h6l3.5 7M9 9l3.5 7M12.5 16l2.5-7M7.5 6h3M15 9l-1-3h2.5"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+  chevR:'<path d="M9 5l7 7-7 7"/>', chevL:'<path d="M15 5l-7 7 7 7"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  share:'<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M7 10.5H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2h-1"/>',
+  download:'<path d="M12 3.5v11M8 10.5l4 4 4-4"/><path d="M4.5 15.5V19a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3.5"/>',
+  plusSquare:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  /* new */
+  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  unlock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/>',
+  phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+  sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  file:'<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/>',
+  winMin:'<path d="M6 12h12"/>', winMax:'<rect x="6" y="6" width="12" height="12" rx="1"/>',
+  reload:'<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>', back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+};
+const ic = (n, s = 20, w = 2) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+
+/* =====================================================================
+   Charts (SVG, colors only from tokens)
+   ===================================================================== */
+function weightChart(o) {
+  const { w, h, ds, from, to, style = 'A', goal = null, avg = true, week = false, xlab = null } = o;
+  const id = 'g' + (uid++), pl = 30, pr = 8, pt = 12, pb = 22;
+  const days = []; for (let s = from; s <= to; s = add(s, 1)) days.push(s);
+  const N = Math.max(1, days.length - 1);
+  const pts = days.map(s => ds.map[s] && ds.map[s].w != null ? [s, ds.map[s].w] : null).filter(Boolean);
+  const vals = pts.map(p => p[1]);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (goal != null) lo = Math.min(lo, goal);
+  const step = hi - lo > 2.2 ? 1 : .5;
+  lo = Math.floor((lo - .15) / step) * step; hi = Math.ceil((hi + .15) / step) * step;
+  const X = s => pl + (T(s) - T(from)) / DAY / N * (w - pl - pr);
+  const Y = v => pt + (hi - v) / (hi - lo) * (h - pt - pb);
+  const f = v => v.toFixed(1);
+  let g = '', xl = '';
+  for (let v = lo; v <= hi + 1e-6; v += step) g += `<line x1="${pl}" x2="${w - pr}" y1="${f(Y(v))}" y2="${f(Y(v))}" class="cg"/><text x="${pl - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end" class="ct">${num(v, step < 1 ? 1 : 0)}</text>`;
+  if (xlab) xlab.forEach((t, i) => xl += `<text x="${f(X(days[i]))}" y="${h - 5}" text-anchor="middle" class="ct">${t}</text>`);
+  else if (N > 45) {
+    for (let m = mnum(from); m <= mnum(to); m++) {
+      const a = Math.max(T(from), Date.UTC(2026, m - 1, 1)), b = Math.min(T(to), Date.UTC(2026, m, 0));
+      if ((b - a) / DAY < 9) continue;
+      xl += `<text x="${f(X(S((a + b) / 2)))}" y="${h - 5}" text-anchor="middle" class="ct">${MSH[m - 1]}</text>`;
+    }
+  } else for (let i = 0; i <= N; i += 7) xl += `<text x="${f(X(days[i]))}" y="${h - 5}" text-anchor="middle" class="ct">${i === 0 ? sd(days[i]) : dnum(days[i])}</text>`;
+  let dl = '';
+  if (week) dl = `<polyline points="${pts.map(p => f(X(p[0])) + ',' + f(Y(p[1]))).join(' ')}" class="cw-l"/>` + pts.map(p => `<circle cx="${f(X(p[0]))}" cy="${f(Y(p[1]))}" r="2.6" class="cd"/>`).join('');
+  else if (style === 'A') {
+    const r = N > 120 ? 1.5 : N > 40 ? 2 : 2.6;
+    if (N <= 40) dl += `<polyline points="${pts.map(p => f(X(p[0])) + ',' + f(Y(p[1]))).join(' ')}" class="cd-l"/>`;
+    dl += pts.map(p => `<circle cx="${f(X(p[0]))}" cy="${f(Y(p[1]))}" r="${r}" class="cd"/>`).join('');
+  }
+  let al = '', area = '';
+  if (avg && !week) {
+    const segs = []; let cur = [];
+    days.forEach(s => { const a = ds.avg[s]; if (a == null || s > ds.end) { if (cur.length) segs.push(cur); cur = []; } else cur.push([X(s), Y(a)]); });
+    if (cur.length) segs.push(cur);
+    al = `<path d="${segs.map(sg => 'M' + sg.map(p => f(p[0]) + ',' + f(p[1])).join('L')).join('')}" class="ca ${style === 'B' ? 'b' : ''}"/>`;
+    if (style === 'B') area = segs.map(sg => `<path d="M${f(sg[0][0])},${f(Y(lo))}L${sg.map(p => f(p[0]) + ',' + f(p[1])).join('L')}L${f(sg[sg.length - 1][0])},${f(Y(lo))}Z" fill="url(#${id})"/>`).join('');
+  }
+  const gl = goal != null ? `<line x1="${pl}" x2="${w - pr}" y1="${f(Y(goal))}" y2="${f(Y(goal))}" class="cgoal"/><text x="${w - pr}" y="${f(Y(goal) - 5)}" text-anchor="end" class="ct">Mål ${num(goal, 0)} kg</text>` : '';
+  const lp = pts[pts.length - 1];
+  const last = lp ? `<circle cx="${f(X(lp[0]))}" cy="${f(Y(week || style === 'B' ? lp[1] : ds.avg[lp[0]]))}" r="4" class="clast"/>` : '';
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="chart"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--chart-line);stop-opacity:.32"/><stop offset="1" style="stop-color:var(--chart-line);stop-opacity:0"/></linearGradient></defs>${g}${xl}${area}${gl}${dl}${al}${last}</svg>`;
+}
+
+function barsChart({ w, h, groups, target = null, vals = false, maxBar = 26, every = 1 }) {
+  const pl = target != null ? 16 : 4, pr = 4, pt = vals ? 16 : 8, pb = 20;
+  const ymax = Math.max(target || 0, ...groups.map(g => g.h + g.k), 1) * (target != null ? 1.08 : 1);
+  const slot = (w - pl - pr) / groups.length, bw = Math.min(slot * .62, maxBar);
+  const Y = v => pt + (ymax - v) / ymax * (h - pt - pb), f = v => v.toFixed(1);
+  let s = `<line x1="${pl}" x2="${w - pr}" y1="${f(Y(0))}" y2="${f(Y(0))}" class="cbase"/>`;
+  groups.forEach((g, i) => {
+    const cx = pl + slot * (i + .5), x = cx - bw / 2;
+    let y0 = Y(0);
+    if (g.h) { const y1 = Y(g.h); s += `<rect x="${f(x)}" y="${f(y1)}" width="${f(bw)}" height="${f(y0 - y1)}" rx="2" style="fill:var(--hantel)"/>`; y0 = y1 - (g.k ? 1.5 : 0); }
+    if (g.k) { const y1 = Y(g.h + g.k); s += `<rect x="${f(x)}" y="${f(y1)}" width="${f(bw)}" height="${f(Math.max(0, y0 - y1))}" rx="2" style="fill:var(--kondition)"/>`; }
+    if (vals && g.h + g.k) s += `<text x="${f(cx)}" y="${f(Y(g.h + g.k) - 5)}" text-anchor="middle" class="cval">${g.h + g.k}</text>`;
+    if (i % every === 0 || g.mark) s += `<text x="${f(cx)}" y="${h - 5}" text-anchor="middle" class="ct ${g.mark ? 'cmark' : ''}">${g.label}</text>`;
+  });
+  if (target != null) s += `<line x1="${pl}" x2="${w - pr}" y1="${f(Y(target))}" y2="${f(Y(target))}" class="cgoal"/><text x="${pl - 5}" y="${f(Y(target) + 3.5)}" text-anchor="end" class="ct">${target}</text>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="chart">${s}</svg>`;
+}
+
+function exChart({ w, h, ser, color, axes = false }) {
+  const pts = ser.pts, vals = pts.map(p => p.v);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pv = (hi - lo) * .18 || 1; lo -= pv; hi += pv;
+  const pl = axes ? 30 : 5, pr = 6, pt = 7, pb = axes ? 20 : 6, t0 = T(pts[0].date), t1 = T(TODAY);
+  const X = s => pl + (T(s) - t0) / (t1 - t0) * (w - pl - pr), Y = v => pt + (hi - v) / (hi - lo) * (h - pt - pb), f = v => v.toFixed(1);
+  let s = '';
+  if (axes) {
+    [Math.min(...vals), Math.max(...vals)].forEach(v => s += `<line x1="${pl}" x2="${w - pr}" y1="${f(Y(v))}" y2="${f(Y(v))}" class="cg"/><text x="${pl - 6}" y="${f(Y(v) + 3.5)}" text-anchor="end" class="ct">${v}</text>`);
+    for (let m = mnum(pts[0].date) + 1; m <= 12; m++) s += `<text x="${f(X(S(Date.UTC(2026, m - 1, 1))))}" y="${h - 5}" text-anchor="middle" class="ct">${MSH[m - 1]}</text>`;
+  }
+  s += `<polyline points="${pts.map(p => f(X(p.date)) + ',' + f(Y(p.v))).join(' ')}" fill="none" style="stroke:${color};opacity:.9" stroke-width="1.5" stroke-linejoin="round"/>`;
+  s += pts.map(p => `<circle cx="${f(X(p.date))}" cy="${f(Y(p.v))}" r="1.6" style="fill:${color}"/>`).join('');
+  const b = pts[ser.pb];
+  s += `<circle cx="${f(X(b.date))}" cy="${f(Y(b.v))}" r="4.5" class="cpb"/>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="chart">${s}</svg>`;
+}
+
+function heatmap({ w, ds, labels = true }) {
+  const lw = labels ? 24 : 0, th = 16, cols = 53, gap = w > 600 ? 3 : 1.5;
+  const cs = Math.floor((w - lw - gap * (cols - 1)) / cols * 10) / 10, startMon = '2025-12-29', f = v => v.toFixed(1);
+  let s = '';
+  for (let c = 0; c < cols; c++) for (let r = 0; r < 7; r++) {
+    const d = add(startMon, c * 7 + r); if (d < '2026-01-01' || d > '2026-12-31') continue;
+    const x = lw + c * (cs + gap), y = th + r * (cs + gap), rec = ds.map[d];
+    const rect = (cls, st = '') => `<rect x="${f(x)}" y="${f(y)}" width="${cs}" height="${cs}" rx="${cs > 8 ? 2 : 1}" class="${cls}" style="${st}"/>`;
+    if (d < START || d > ds.end) s += rect('hm-e');
+    else if (!rec || rec.st === 'u') s += rect('hm-u');
+    else if (rec.st === 'x') s += rect('', 'fill:var(--hantel)');
+    else if (rec.st === 'o') s += rect('', 'fill:var(--kondition)');
+    else if (rec.st === 'xo') s += `<polygon points="${f(x)},${f(y)} ${f(x + cs)},${f(y)} ${f(x)},${f(y + cs)}" style="fill:var(--hantel)"/><polygon points="${f(x + cs)},${f(y)} ${f(x + cs)},${f(y + cs)} ${f(x)},${f(y + cs)}" style="fill:var(--kondition)"/>`;
+    else if (rec.st === 'r') s += rect('hm-r');
+    else s += rect('hm-a');
+  }
+  for (let m = 1; m <= 12; m++) { const c = Math.floor((Date.UTC(2026, m - 1, 1) - T(startMon)) / DAY / 7); s += `<text x="${f(lw + c * (cs + gap))}" y="10" class="ct">${MSH[m - 1]}</text>`; }
+  if (labels) [[0, 'M'], [2, 'O'], [4, 'F']].forEach(([r, t]) => s += `<text x="0" y="${f(th + r * (cs + gap) + cs - 1)}" class="ct">${t}</text>`);
+  const H = th + 7 * (cs + gap);
+  return `<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" class="chart">${s}</svg>`;
+}
+
+/* =====================================================================
+   Shared pieces
+   ===================================================================== */
+function tile(d, { today = false, future = false, lg = false } = {}) {
+  let cls = 'tile' + (lg ? ' lg' : '') + (today ? ' today' : ''), st = '', inner = '';
+  const s = lg ? 22 : 18, sm = lg ? 15 : 13;
+  if (!d || d.st === 'u') { if (!future) cls += ' unlogged'; }
+  else if (d.st === 'x') { st = 'background:var(--hantel);color:var(--on-hantel)'; inner = ic('dumbbell', s, 1.9); }
+  else if (d.st === 'o') { st = 'background:var(--kondition);color:var(--on-kondition)'; inner = ic('bike', s, 1.7); }
+  else if (d.st === 'xo') { st = 'background:linear-gradient(135deg,var(--hantel) 50%,var(--kondition) 50%)'; inner = `<span class="corner-a" style="color:var(--on-hantel)">${ic('dumbbell', sm, 2)}</span><span class="corner-b" style="color:var(--on-kondition)">${ic('bike', sm, 1.9)}</span>`; }
+  else if (d.st === 'r') { cls += ' rest'; inner = ic('moon', lg ? 20 : 17, 1.8); }
+  else if (d.st === 'a') cls += ' away';
+  return `<div class="${cls}" style="${st}">${inner}</div>`;
+}
+const tint = (c, p) => `color-mix(in srgb, ${c} ${p}%, transparent)`;
+const CALBG = { x: [tint('var(--hantel)', 17), 'var(--hantel)'], o: [tint('var(--kondition)', 30), 'var(--kondition)'],
+  xo: [`linear-gradient(135deg, ${tint('var(--hantel)', 17)} 50%, ${tint('var(--kondition)', 30)} 50%)`, 'linear-gradient(90deg,var(--hantel) 50%,var(--kondition) 50%)'] };
+function calendar(ds, large = false, editable = false, hover = null) {
+  let cells = '<div></div>'.repeat(dow('2026-12-01'));
+  for (let d = 1; d <= 31; d++) {
+    const s = `2026-12-${String(d).padStart(2, '0')}`, rec = ds.map[s], future = s > TODAY, today = s === TODAY;
+    const st = rec ? rec.st : future ? 'f' : 'u', c = CALBG[st];
+    const cls = `cel ${st} ${c ? 'tr' : ''} ${today ? 'today' : ''} ${hover === d ? 'hover' : ''}`;
+    const inner = large ? `<span class="dn">${d}</span><span class="cw">${rec && rec.w != null ? num(rec.w) : ''}</span>` : d;
+    cells += `<div class="${cls}" style="${c ? `background:${c[0]}` : ''}">${inner}${c ? `<i class="bar" style="background:${c[1]}"></i>` : ''}</div>`;
+  }
+  const ls = ds.list.filter(x => x.date >= '2026-12-01');
+  const H = ls.reduce((a, x) => a + hc(x), 0), K = ls.reduce((a, x) => a + kc(x), 0), R = ls.filter(x => x.st === 'r').length, A = ls.filter(x => x.st === 'a').length;
+  return `<div class="${large ? 'cal-lg' : ''} ${editable ? 'editable' : ''}"><div class="calh">${(large ? WDS : WD1).map(x => `<span>${x}</span>`).join('')}</div><div class="calg">${cells}</div></div>
+    <div class="legend"><span><i style="background:var(--hantel)"></i>Hantel ${H}</span><span><i style="background:var(--kondition)"></i>Kondition ${K}</span><span><i style="background:var(--rest);box-shadow:inset 0 0 0 1px var(--border)"></i>Vila ${R}</span><span><i style="background:repeating-linear-gradient(135deg, var(--away) 0 2px, transparent 2px 5px)"></i>Borta ${A}</span></div>`;
+}
+const chevs = (prevOff = false, nextOff = false) => `<div class="h-chev"><span class="h-btn sm ${prevOff ? 'dis' : ''}">${ic('chevL', 16, 1.9)}</span><span class="h-btn sm ${nextOff ? 'dis' : ''}">${ic('chevR', 16, 1.9)}</span></div>`;
+const statusBar = () => `<div class="status"><span>9:41</span><span class="sicons">
+  <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+  <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.3c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 8 .6 10.2 10.2 0 0 0 .8 3.5L2 4.7a8.5 8.5 0 0 1 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2A6.8 6.8 0 0 0 8 4a6.8 6.8 0 0 0-4.8 1.9l1.2 1.2c1-.9 2.2-1.4 3.6-1.4zM8 9l2.2-2.2a3.2 3.2 0 0 0-4.4 0z"/></svg>
+  <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2.5" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".45"/></svg>
+</span></div>`;
+const TABS = [['Idag', 'sun'], ['Vecka', 'week'], ['Månad', 'cal'], ['Framsteg', 'chart'], ['År', 'bars']];
+const tabBar = a => `<nav class="p-tabbar">${TABS.map(([l, i]) => `<div class="tab ${l === a ? 'on' : ''}">${ic(i, 25, l === a ? 2.2 : 1.8)}<span>${l}</span></div>`).join('')}</nav>`;
+
+/* weight card, sessions card, exercise cards: shared by phone and PC */
+function weightCard(ds, w, h, compact) {
+  const style = CH.chart;
+  const seg = ['1 mån', '3 mån', '6 mån', 'Allt'].map(t => `<button class="${t === 'Allt' ? 'on' : ''}">${t}</button>`).join('');
+  const legend = `<div class="legend">${style === 'A' ? '<span><i class="dot"></i>Dagsvikt</span>' : ''}<span><i class="ln"></i>Snitt 7 dagar</span><span><i class="dash"></i>Mål</span></div>`;
+  const chart = weightChart({ w, h, ds, from: START, to: ds.end, style, goal: GOAL });
+  return compact
+    ? `<section class="card"><div class="card-h">Vikt</div><div class="seg">${seg}</div>${chart}${legend}</section>`
+    : `<section class="card span"><div class="card-h">Vikt<span class="r"><span class="mini-seg">${seg}</span></span></div><div style="margin-top:.875rem">${chart}</div>${legend}</section>`;
+}
+function sessionsCard(ds, w, n, extra = '') {
+  const ws = weeks(ds, n);
+  return `<section class="card ${extra}"><div class="card-h">Pass per vecka<span class="r"><span class="mini-seg"><button class="on">Vecka</button><button>Månad</button></span></span></div>
+    <div style="margin-top:.875rem">${barsChart({ w, h: 150, groups: ws, target: TARGET, every: n > 12 ? 3 : 2 })}</div>
+    <div class="legend"><span><i style="background:var(--hantel)"></i>Hantel</span><span><i style="background:var(--kondition)"></i>Kondition</span><span><i class="dash"></i>Mål ${TARGET}</span><span class="r">Snitt ${num(ws.avg)} per vecka</span></div></section>`;
+}
+function exCard(ds, id, w) {
+  const ser = series(ds, id), b = ser.pts[ser.pb], [v, u] = pbValue(id, b), last = ser.pts[ser.pts.length - 1];
+  return `<section class="card"><div class="card-h">${EX[id].short || EX[id].name}<span class="r">Rekord · ${sd(b.date)}</span></div>
+    <div class="pb-row"><span class="pb-v">${v}<small>${u}</small></span><span class="grow"></span>${exChart({ w, h: 46, ser, color: EX[id].c })}</div>
+    <div class="pb-meta">Från ${firstText(id, ser.pts[0])} i ${MON[mnum(ser.pts[0].date) - 1]} · senast ${boxes(last.e).join(' · ')}</div></section>`;
+}
+function exDetail(ds, id, w, span = 0) {
+  const ser = series(ds, id), b = ser.pts[ser.pb], [v, u] = pbValue(id, b), lastN = ser.pts.slice(-4).reverse();
+  return `<section class="card" style="padding-top:.75rem;${span ? `grid-column:span ${span}` : ''}"><div class="picker" style="padding:0 0 .75rem;margin:0">${EX_ORDER.map(k => `<button class="${k === id ? 'on' : ''}">${EX[k].short || EX[k].name}</button>`).join('')}</div>
+    <div class="card-h">Rekord<span class="r">${sd(b.date)}</span></div>
+    <div class="pb-row"><span class="pb-v">${v}<small>${u}</small></span></div>
+    <div style="margin-top:.75rem">${exChart({ w, h: 140, ser, color: EX[id].c, axes: true })}</div>
+    <div class="card-h" style="margin-top:.875rem">Senaste passen</div>
+    <div class="lastrows">${lastN.map(p => `<div class="ex-row"><span class="grow n">${WDS[dow(p.date)]} ${sd(p.date)}</span><span class="sets">${boxes(p.e).map(x => `<span>${x}</span>`).join('')}</span></div>`).join('')}</div></section>`;
+}
+function yearCard(ds, w, h, phone) {
+  const ms = months(ds), H = ms.reduce((a, m) => a + m.h, 0), K = ms.reduce((a, m) => a + m.k, 0);
+  if (CH.year === 'B') return `<section class="card ${phone ? '' : 'span'}"><div class="card-h">Året dag för dag</div><div style="margin-top:.75rem">${heatmap({ w, ds, labels: !phone })}</div>
+    <div class="legend"><span><i style="background:var(--hantel)"></i>Hantel</span><span><i style="background:var(--kondition)"></i>Kondition</span><span><i style="background:var(--rest);box-shadow:inset 0 0 0 1px var(--border)"></i>Vila</span><span><i style="background:var(--away);opacity:.5"></i>Borta</span><span><i style="box-shadow:inset 0 0 0 1px var(--border)"></i>Ej loggad</span></div></section>`;
+  const groups = ms.map((m, i) => ({ h: m.h, k: m.k, label: phone ? MSH[i][0].toUpperCase() : MSH[i], mark: i === 11 }));
+  return `<section class="card ${phone ? '' : 'span'}"><div class="card-h">Pass per månad</div><div style="margin-top:.875rem">${barsChart({ w, h, groups, vals: true, maxBar: phone ? 18 : 46 })}</div>
+    <div class="legend"><span><i style="background:var(--hantel)"></i>Hantel ${H}</span><span><i style="background:var(--kondition)"></i>Kondition ${K}</span></div></section>`;
+}
+function yearStats(ds) {
+  const ms = months(ds), tot = ms.reduce((a, m) => a + m.h + m.k, 0);
+  return [[tot, 'pass'], [num(ds.last.w - ds.first.w), 'kg i år'], [Math.round((T(TODAY) - T(START)) / DAY), 'dagar sedan start']];
+}
+
+/* =====================================================================
+   PHONE screens
+   ===================================================================== */
+function pFramsteg() {
+  const ds = PHONE, lost = ds.last.w - ds.first.w;
+  const ex = CH.pb === 'A' ? EX_ORDER.map(id => exCard(ds, id, 150)).join('') : exDetail(ds, 'pull', 324);
+  return `<header class="header">${statusBar()}<div class="h-in">
+      <div class="h-top"><div><h1 class="h-title">Framsteg</h1><div class="h-sub">Sedan 16 april</div></div></div>
+      <div class="h-label">Vikt</div>
+      <div class="h-row"><span class="h-big">${num(ds.last.w)}<small>kg</small></span></div>
+      <div class="h-meta"><b>${num(lost)} kg</b> sedan start · ${num(ds.last.w - GOAL)} kg kvar till målet</div>
+    </div></header>
+    <div class="body">${weightCard(ds, 324, 180, true)}${sessionsCard(ds, 324, 12)}${ex}</div>`;
+}
+function pAr() {
+  const ds = PHONE, ms = months(ds);
+  return `<header class="header">${statusBar()}<div class="h-in">
+      <div class="h-top"><div><h1 class="h-title">2026</h1><div class="h-sub">Sedan start 16 april</div></div>${chevs(true, true)}</div>
+      <div class="hstats">${yearStats(ds).map(([v, s]) => `<div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}</div>
+    </div></header>
+    <div class="body">${yearCard(ds, 324, 170, true)}
+      <section class="card"><div class="card-h">Månader</div>
+        <div class="mrow mh"><span class="grow">Månad</span><span class="c">Pass</span><span class="c2">Snittvikt</span></div>
+        ${ms.filter(m => m.any).map(m => `<div class="mrow"><span class="grow ${m.m === 12 ? 'cur' : ''}">${MON[m.m - 1][0].toUpperCase() + MON[m.m - 1].slice(1)}${m.m === 12 ? '<small>hittills</small>' : ''}</span><span class="c">${m.h + m.k}</span><span class="c2">${m.avg != null ? num(m.avg) + ' kg' : '–'}</span></div>`).join('')}
+      </section></div>`;
+}
+function phoneFrame(id, dark) {
+  const body = id === 'framsteg' ? pFramsteg() : pAr();
+  return `<div class="phone tk ${dark ? 'dark' : ''}"><div class="island"></div><div class="p-screen">${body}</div>${tabBar(id === 'framsteg' ? 'Framsteg' : 'År')}<div class="homebar"></div></div>`;
+}
+
+/* =====================================================================
+   DESKTOP screens
+   ===================================================================== */
+function dHead(title, sub, chev, right) {
+  const stack = CH.head === 'B';
+  return `<header class="header d-head ${stack ? 'stack' : ''}"><div class="d-titlerow"><div><h1 class="h-title">${title}</h1><div class="h-sub">${sub}</div></div>${chev || ''}</div>${right}</header>`;
+}
+const dStats = arr => `<div class="dstats">${arr.map(([v, s]) => `<div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}</div>`;
+const colW = (cw, frac, gap = 16) => Math.floor((cw - gap) * frac) - 34;
+
+const DVIEWS = {
+  vecka(c) {
+    const ds = PC, mon = '2026-12-07', dates = [...Array(7)].map((_, i) => add(mon, i)), days = dates.map(s => ds.map[s]);
+    const count = days.reduce((a, d) => a + sc(d), 0);
+    const ws = days.filter(d => d && d.w != null).map(d => d.w), avgW = mean(ws);
+    const prev = [...Array(7)].map((_, i) => ds.map[add(mon, i - 7)]).filter(d => d && d.w != null).map(d => d.w);
+    const goal = `<div class="d-goal"><div class="h-goal"><span class="h-big">${count}</span><span class="u grow">av ${TARGET} pass</span><span class="ok">${ic('check', 22, 2.4)}</span></div><div class="h-bar"><i style="width:100%"></i></div></div>`;
+    const wB = colW(c.cw, 1 / 2.3);
+    const trainings = days.filter(d => d && sc(d));
+    return dHead('Vecka 50', '7–13 december', chevs(), goal) + `
+      <div class="d-body" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+        <section class="card span"><div class="dweek">${dates.map((s, i) => `<div class="dwd"><span class="l">${WDS[i]} ${dnum(s)}</span>${tile(ds.map[s], { lg: true })}<span class="w">${ds.map[s] && ds.map[s].w != null ? num(ds.map[s].w) : ''}</span></div>`).join('')}</div></section>
+        <section class="card tight">${trainings.map(d => `<div class="dday"><div class="d">${WDS[dow(d.date)]} ${dnum(d.date)}</div><div>${d.ex.map(e => `<div class="exl"><span class="n">${EX[e.id].name}</span><span class="sets">${boxes(e).map(x => `<span>${x}</span>`).join('')}</span></div>`).join('')}${d.note ? `<div class="dn">${d.note}</div>` : ''}</div></div>`).join('')}</section>
+        <div class="dcol">
+          <section class="card"><div class="card-h">Vikt<span class="r">Snitt ${num(avgW)} kg · <span style="color:var(--positive)">${diff(avgW - mean(prev))}</span></span></div><div style="margin-top:.75rem">${weightChart({ w: wB, h: 150, ds, from: mon, to: add(mon, 6), week: true, avg: false, xlab: WD1 })}</div></section>
+          <section class="card"><div class="card-h">Veckoanteckning</div><div class="note">${WEEK_NOTES[mon]}</div></section>
+        </div>
+      </div>`;
+  },
+  manad(c) {
+    const ds = PC, dec = ds.list.filter(d => d.date >= '2026-12-01'), novSame = ds.list.filter(d => d.date >= '2026-11-01' && d.date <= '2026-11-14');
+    const n = dec.reduce((a, d) => a + sc(d), 0), nn = novSame.reduce((a, d) => a + sc(d), 0);
+    const ws = dec.filter(d => d.w != null).map(d => d.w), novLast = ds.list.filter(d => d.date < '2026-12-01' && d.w != null).pop().w;
+    const counts = EX_ORDER.map(id => [EX[id].name, dec.filter(d => d.ex.some(e => e.id === id)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+    const wB = colW(c.cw, 1 / 2.25);
+    return dHead('December', '2026', chevs(false, true), dStats([[n, `pass, ${diff(n - nn, 0).replace(',0', '')} mot nov`], [num(mean(ws)), 'snittvikt, kg'], [num(ds.last.w - novLast), 'kg i december']])) + `
+      <div class="d-body" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)">
+        <section class="card">${calendar(ds, true, c.st.unlocked, c.st.dlg === 'day' ? 10 : null)}</section>
+        <div class="dcol">
+          <section class="card"><div class="card-h">Vikt<span class="r">7-dagarssnitt</span></div><div style="margin-top:.75rem">${weightChart({ w: wB, h: 220, ds, from: '2026-12-01', to: TODAY, style: 'A' })}</div></section>
+          <section class="card"><div class="card-h" style="margin-bottom:.125rem">Övningar</div>${counts.map(([nm, k]) => `<div class="fex"><span class="grow">${nm}</span><b>${k}</b></div>`).join('')}</section>
+        </div>
+      </div>`;
+  },
+  framsteg(c) {
+    const ds = PC, cols = c.W >= 1300 ? 3 : 2, inner = Math.floor((c.cw - 16 * (cols - 1)) / cols) - 34;
+    const stats = CH.head === 'A'
+      ? dStats([[`${num(ds.last.w)}<small>kg</small>`, 'senaste vikt'], [num(ds.last.w - ds.first.w), 'kg sedan start'], [num(ds.last.w - GOAL), 'kg kvar till målet']])
+      : `<div class="h-label">Vikt</div><div class="h-row"><span class="h-big">${num(ds.last.w)}<small>kg</small></span></div><div class="h-meta"><b>${num(ds.last.w - ds.first.w)} kg</b> sedan start · ${num(ds.last.w - GOAL)} kg kvar till målet</div>`;
+    const exs = CH.pb === 'A' ? EX_ORDER.map(id => exCard(ds, id, inner - 140)).join('')
+      : exDetail(ds, 'pull', inner * (cols - 1) + 16 * (cols - 1) + 34 * (cols - 2), cols - 1);
+    return dHead('Framsteg', 'Sedan 16 april 2026', '', stats) + `
+      <div class="d-body" style="grid-template-columns:repeat(${cols},minmax(0,1fr));align-items:stretch">
+        ${weightCard(ds, c.cw - 34, 300, false)}${sessionsCard(ds, inner, 16)}${exs}
+      </div>`;
+  },
+  ar(c) {
+    const ds = PC, ms = months(ds), act = ms.filter(m => m.any);
+    const sum = k => act.reduce((a, m) => a + m[k], 0), wsAll = ds.list.filter(d => d.w != null).map(d => d.w);
+    return dHead('2026', 'Sedan start 16 april', chevs(true, true), dStats(yearStats(ds))) + `
+      <div class="d-body">
+        ${yearCard(ds, c.cw - 34, 240, false)}
+        <section class="card span"><div class="card-h">Månader</div>
+          <table class="tbl"><thead><tr><th>Månad</th><th>Pass</th><th><i class="mk" style="background:var(--hantel)"></i>Hantel</th><th><i class="mk" style="background:var(--kondition)"></i>Kondition</th><th>Vila</th><th>Borta</th><th>Snittvikt</th><th>Mot månaden innan</th></tr></thead>
+          <tbody>${act.map(m => `<tr class="${m.m === 12 ? 'cur' : ''}"><td>${MON[m.m - 1][0].toUpperCase() + MON[m.m - 1].slice(1)}${m.m === 12 ? ' <span class="mut" style="font-weight:400;font-size:.8125rem">hittills</span>' : ''}</td><td><b>${m.h + m.k}</b></td><td>${m.h}</td><td>${m.k}</td><td class="mut">${m.r}</td><td class="mut">${m.a}</td><td>${m.avg != null ? num(m.avg) + ' kg' : '–'}</td><td class="${m.chg != null && m.chg < -.04 ? 'pos' : 'mut'}">${m.chg != null ? diff(m.chg) + ' kg' : '–'}</td></tr>`).join('')}</tbody>
+          <tfoot><tr><td>Totalt</td><td>${sum('h') + sum('k')}</td><td>${sum('h')}</td><td>${sum('k')}</td><td>${sum('r')}</td><td>${sum('a')}</td><td>${num(mean(wsAll))} kg</td><td></td></tr></tfoot></table>
+        </section>
+      </div>`;
+  }
+};
+
+const STATES = {
+  vecka: { view: 'vecka' }, manad: { view: 'manad' }, framsteg: { view: 'framsteg' }, ar: { view: 'ar' },
+  locked: { view: 'manad' },
+  unlock: { view: 'manad', pop: true },
+  unlocked: { view: 'manad', unlocked: true, dlg: 'day' },
+  changes: { view: 'vecka', unlocked: true, changes: 3 },
+  welcome: { welcome: true },
+  import: { view: 'manad', dlg: 'import' }
+};
+function sidebar(st) {
+  const item = (id, l, i) => `<div class="nav ${id === st.view ? 'on' : ''}">${ic(i, 20, id === st.view ? 2.1 : 1.8)}<span>${l}</span></div>`;
+  return `<aside class="side"><div class="brand"><span class="appico">${ic('dumbbell', 17, 2)}</span>Träning</div>
+    ${st.unlocked ? item('idag', 'Idag', 'sun') + '<div class="div"></div>' : ''}
+    ${item('vecka', 'Vecka', 'week')}${item('manad', 'Månad', 'cal')}${item('framsteg', 'Framsteg', 'chart')}${item('ar', 'År', 'bars')}
+    <div class="fillv"></div>${item('inst', 'Inställningar', 'sliders')}</aside>`;
+}
+function topBar(st) {
+  const left = st.changes
+    ? `<span class="tb-changes"><i class="dot"></i>${st.changes} ändringar finns inte på telefonen än</span><button class="tb-btn pri">${ic('share', 15, 2)}Exportera</button>`
+    : `<span class="tb-src">${ic('phone', 16, 1.8)}Data från telefonen · 14 dec 21:30</span>`;
+  return `<div class="topbar">${left}<span class="grow"></span><button class="tb-btn">${ic('download', 15, 2)}Uppdatera</button>
+    <span class="tb-lock ${st.unlocked ? 'on' : ''}">${ic(st.unlocked ? 'unlock' : 'lock', 16, 1.9)}Redigera<span class="switch sm ${st.pop ? 'focus' : ''}" aria-checked="${!!st.unlocked}"></span></span></div>`;
+}
+const unlockPop = () => `<div class="pop"><h4>Datan är 3 dagar gammal</h4><p>Läs in den senaste backupen från telefonen först? Du kan också hoppa över. Ändringarna slås ihop nästa gång du läser in.</p><div class="acts"><button class="btn">Hoppa över</button><button class="btn pri">Läs in backup</button></div></div>`;
+function dayDialog() {
+  const d = PC.map['2026-12-10'];
+  return `<div class="scrim"></div><div class="dlg">
+    <div class="sheet-head"><h2>Torsdag 10 december</h2><button class="x-btn">${ic('x', 14, 2)}</button></div>
+    <div class="dlg-body">
+      <section class="card day-weight"><div class="card-h">Vikt<span class="r">Dagen innan 87,3</span></div>
+        <div class="h-row"><span class="h-big grow">${num(d.w)}<small>kg</small></span><span class="stepper"><b>${ic('minus', 18, 1.8)}</b><i></i><b>${ic('plus', 18, 1.8)}</b></span></div></section>
+      <section class="card"><div class="card-h">Dagen</div><div class="seg"><button class="on">Träning</button><button>Vila</button><button>Borta</button></div>
+        <div class="toggles"><span class="toggle on" style="--c:var(--hantel);--c-on:var(--on-hantel);--c-ink:var(--hantel)">${ic('dumbbell', 17, 1.9)}Hantelträning<span class="ck">${ic('check', 15, 2.2)}</span></span><span class="toggle on" style="--c:var(--kondition);--c-on:var(--on-kondition);--c-ink:var(--kondition-ink)">${ic('bike', 17, 1.7)}Kondition<span class="ck">${ic('check', 15, 2.2)}</span></span></div></section>
+      <section class="card"><div class="card-h">Övningar<span class="r"><span class="tb-btn" style="height:2rem">${ic('plus', 14, 2)}Lägg till</span></span></div>
+        ${d.ex.map(e => `<div class="ex-row"><span class="grow n">${EX[e.id].name}</span><span class="sets">${boxes(e).map(x => `<span>${x}</span>`).join('')}</span></div>`).join('')}</section>
+      <section class="card"><div class="card-h">Anteckning</div><div class="note">${d.note}</div></section>
+      <button class="danger-link">Rensa dagen</button>
+    </div>
+    <div class="dlg-foot"><span class="meta grow">Ändringar sparas direkt</span><button class="btn pri">Klar</button></div></div>`;
+}
+function importDialog() {
+  const rows = [['new', 'Tor 17 dec', 'Hantelträning · 86,4 kg'], ['new', 'Ons 16 dec', 'Kondition · 86,7 kg'], ['new', 'Tis 15 dec', 'Vila · 86,6 kg'],
+    ['upd', 'Mån 14 dec', 'Övningar ändrade'], ['upd', 'Sön 13 dec', 'Anteckning tillagd'], ['upd', 'Lör 12 dec', 'Vikt ändrad'], ['upd', 'Tor 10 dec', 'Anteckning ändrad'], ['upd', 'Ons 9 dec', 'Vikt tillagd']];
+  return `<div class="scrim"></div><div class="dlg" style="width:31rem">
+    <div class="sheet-head"><h2>Läs in backup</h2><button class="x-btn">${ic('x', 14, 2)}</button></div>
+    <div class="dlg-body">
+      <section class="card"><div class="file-row"><span class="fi">${ic('file', 20, 1.8)}</span><div class="grow"><div class="fn">traning-backup-2026-12-17.json</div><div class="meta">Exporterad från telefonen 17 dec 07:15</div></div></div></section>
+      <section class="card"><div class="card-h">Det här händer</div>
+        <div class="imp-sum">3 nya dagar, 5 uppdateras, inget tas bort</div>
+        ${rows.map(([t, d, x]) => `<div class="imp-r"><span class="tag ${t === 'new' ? 'new' : ''}">${t === 'new' ? 'Ny dag' : 'Uppdateras'}</span><span class="d">${d}</span><span class="grow muted">${x}</span></div>`).join('')}
+      </section>
+      <p class="sheet-meta">Dagarna jämförs en och en, och den senast ändrade versionen behålls. Det du har ändrat på datorn finns kvar om det är nyare.</p>
+    </div>
+    <div class="dlg-foot"><button class="btn dtext">Ersätt all data…</button><span class="grow"></span><button class="btn">Avbryt</button><button class="btn pri">Slå ihop</button></div></div>`;
+}
+function welcome() {
+  return `<div class="wel"><span class="appico">${ic('dumbbell', 34, 1.8)}</span>
+    <h1>Välkommen till Träning</h1>
+    <p class="lead2">Här ser du din träning på datorn, med stora grafer för månader och år. Datan finns på telefonen, så börja med att läsa in en backup därifrån.</p>
+    <button class="primary">${ic('download', 18, 2)}Läs in en backup från telefonen</button>
+    <section class="card"><div class="card-h">Så hittar du backupen</div>
+      <ol class="steps"><li>På telefonen: Idag → ⋯ → Exportera backup → spara i iCloud Drive.</li><li>På datorn finns iCloud Drive i Utforskaren (med iCloud för Windows).</li><li>Klicka på knappen ovan och välj filen.</li></ol></section>
+    <div class="hint"><span class="ib">${ic('plusSquare', 16, 1.8)}</span><span>Tips: installera appen med ikonen i adressfältet. Då får den ett eget fönster, en ikon i Start-menyn och fungerar utan internet.</span></div></div>`;
+}
+const titleBar = () => `<div class="titlebar"><span class="appico">${ic('dumbbell', 11, 2.4)}</span>Träning<span class="wc"><span>${ic('winMin', 14, 1.4)}</span><span>${ic('winMax', 12, 1.4)}</span><span>${ic('x', 14, 1.4)}</span></span></div>`;
+const browserChrome = () => `<div class="bchrome"><div class="btabs"><div class="btab"><span class="appico">${ic('dumbbell', 11, 2.4)}</span>Träning<span class="grow"></span>${ic('x', 12, 1.8)}</div><span class="wc"><span>${ic('winMin', 14, 1.4)}</span><span>${ic('winMax', 12, 1.4)}</span><span>${ic('x', 14, 1.4)}</span></span></div>
+  <div class="baddr">${ic('back', 18, 1.8)}${ic('reload', 17, 1.8)}<div class="burl"><span class="host">rakso8.github.io</span>/training_tracking_app/<span class="inst">${ic('plusSquare', 15, 1.8)}</span></div></div></div>`;
+
+function deskFrame(W, id, dark) {
+  const st = STATES[id], H = 900, cls = `win tk ${dark ? 'dark' : ''}`;
+  if (st.welcome) return `<div class="${cls}" style="width:${W}px;height:${H}px">${browserChrome()}<div class="welcome">${welcome()}</div></div>`;
+  const view = DVIEWS[st.view]({ W, cw: W - 232 - 64, st });
+  return `<div class="${cls}" style="width:${W}px;height:${H}px">${titleBar()}<div class="d-app">${sidebar(st)}<div class="d-main">${topBar(st)}<div class="d-scroll">${view}</div>${st.pop ? unlockPop() : ''}</div>${st.dlg === 'day' ? dayDialog() : st.dlg === 'import' ? importDialog() : ''}</div></div>`;
+}
+
+/* =====================================================================
+   Page: controls, captions, design choices
+   ===================================================================== */
+/* Approved 2026-12-15: A everywhere except personal bests (B, on phone and PC). */
+const CHOSEN = { chart: 'A', pb: 'B', year: 'A', head: 'A' };
+const CH = { ...CHOSEN };
+const CHOICES = {
+  chart: { t: 'Weight chart', on: ['framsteg'], A: ['Dots + average line', 'Each weigh-in is a small grey dot; the thick blue line is the 7-day average. Same style as Månad, so you still see the daily ups and downs.'],
+    B: ['Smooth area', 'Only the 7-day average, with a soft blue fill under it. Calmer, but the daily weigh-ins are hidden.'] },
+  pb: { t: 'Personal bests', on: ['framsteg'], A: ['A card per exercise', 'All five exercises at once, each with its record, a small chart and where you started. Nothing to tap.'],
+    B: ['Pick one exercise', 'Buttons choose one exercise, which gets a bigger chart and its last four sessions. Shorter page, but one tap per exercise.'] },
+  year: { t: 'Year overview', on: ['ar'], A: ['Bars per month', '12 bars split by session type, with the number on each. Easy to compare months, like the old "tot" tab.'],
+    B: ['Day map', 'Every day of the year as a small square in its color. Looks nice on the PC, but tiny on the phone and harder to compare months.'] },
+  head: { t: 'PC header', on: ['vecka', 'manad', 'framsteg', 'ar', 'locked', 'unlock', 'unlocked', 'changes', 'import'], desk: true,
+    A: ['Numbers beside the title', 'The key numbers sit on the right of the grey header. Keeps it short, so more of the charts fit without scrolling.'],
+    B: ['Numbers under the title', 'Exactly like the phone. Familiar, but the header is about twice as tall on a wide screen.'] }
+};
+const PHONE_SCREENS = [['framsteg', 'Framsteg'], ['ar', 'År']];
+const DESK_VIEWS = [['vecka', 'Vecka'], ['manad', 'Månad'], ['framsteg', 'Framsteg'], ['ar', 'År']];
+const DESK_STATES = [['locked', 'Låst'], ['unlock', 'Lås upp'], ['unlocked', 'Upplåst'], ['changes', 'Ändringar'], ['welcome', 'Välkommen'], ['import', 'Läs in backup']];
+const CAP = {
+  'p-framsteg': ['Framsteg (phone)', 'Header: your latest weight, how much is gone since 16 April and what is left to the goal. Then the weight chart (period buttons; dashed line = goal 84 kg), sessions per week (bars split by type; dashed line = weekly target 3; switch to per month), and personal bests.'],
+  'p-ar': ['År (phone)', 'Header: the year with ‹ › and three numbers: sessions, kg lost this year, days since start. Then sessions per month (December, the current month, has its label in the accent color) and a list of months. January–March are empty because logging started in April.'],
+  'd-vecka': ['Vecka (PC)', 'Week tiles across the top, bigger. Below, each training day with every exercise and its sets (there is room now), and beside it the week\'s weight and the week note. Shown one week back (week 50) because the PC copy ends on 14 Dec.'],
+  'd-manad': ['Månad (PC)', 'The PC opens here. Large calendar on the left, with each day\'s weight in the corner; weight chart and exercise counts on the right. 15–16 Dec show as not logged because the PC copy is from 14 Dec; today (17 Dec) has the ring.'],
+  'd-framsteg': ['Framsteg (PC)', 'One big weight chart across the full width. Below it, sessions per week (16 weeks here) and the exercises in a grid: 3 across in a wide window, 2 across in a narrower one.'],
+  'd-ar': ['År (PC)', 'The 12 monthly bars across the full width, then the months as a table: sessions per type, rest and away days, average weight and the change from the month before.'],
+  'd-locked': ['Locked (how the PC always opens)', 'View mode. The top bar says how fresh the data is. Uppdatera opens the file picker to read in a newer backup. Redigera is off (closed lock): no Idag in the sidebar and nothing can be changed.'],
+  'd-unlock': ['Turning on Redigera with old data', 'The data is more than a day old, so a small bubble under the switch suggests reading in the latest backup first. "Hoppa över" unlocks anyway; the merge keeps both sides\' changes.'],
+  'd-unlocked': ['Unlocked, editing a day', 'The lock is open and Idag appears at the top of the sidebar. Clicking a day in Månad or Vecka opens it in a panel in the middle with the same cards as the phone\'s day sheet; changes save straight away. (Idag itself on the PC would be the phone layout in a centred column.)'],
+  'd-changes': ['Changes not on the phone yet', 'After editing on the PC, the top bar says the phone does not have the changes yet, with Exportera right there. It goes back to "Data från telefonen" once a backup is exported.'],
+  'd-welcome': ['First start on a computer', 'No data yet, shown in Edge before installing. No install gate: one clear button, three short steps for finding the file in iCloud Drive, and a tip pointing at the install icon in the address bar.'],
+  'd-import': ['Reading in a backup', 'After Uppdatera → picking the file. Nothing changes until you choose. The summary says what will happen and lists the days. "Slå ihop" is the main button; "Ersätt all data" sits apart in red, for restoring from scratch.']
+};
+const st = { device: 'phone', screen: 'framsteg', mode: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', fit: true };
+(function readHash() {
+  const [d, s, m] = location.hash.slice(1).split('/');
+  if (['phone', 'd1440', 'd1100'].includes(d)) st.device = d;
+  if (s) st.screen = s;
+  if (['light', 'dark', 'both'].includes(m)) st.mode = m;
+})();
+const isPhone = () => st.device === 'phone';
+function seg(key, items, cur) { return `<span class="sp">${items.map(it => it === '|' ? '<span class="sep"></span>' : `<button data-k="${key}" data-v="${it[0]}" class="${it[0] === cur ? 'on' : ''}">${it[1]}</button>`).join('')}</span>`; }
+function render() {
+  const screens = isPhone() ? PHONE_SCREENS : [...DESK_VIEWS, '|', ...DESK_STATES];
+  if (!screens.some(x => x[0] === st.screen)) st.screen = isPhone() ? 'framsteg' : 'manad';
+  try { history.replaceState(null, '', '#' + [st.device, st.screen, st.mode].join('/')); } catch (e) { /* file preview */ }
+  document.body.classList.toggle('pdark', st.mode === 'dark');
+  document.getElementById('ctl').innerHTML = `
+    <span class="grp"><span class="lb">Device</span>${seg('device', [['phone', 'Telefon'], ['d1440', 'Dator 1440'], ['d1100', 'Dator 1100']], st.device)}</span>
+    <span class="grp"><span class="lb">Screen</span>${seg('screen', screens, st.screen)}</span>
+    <span class="grp"><span class="lb">Mode</span>${seg('mode', [['light', 'Ljust'], ['dark', 'Mörkt'], ['both', 'Båda']], st.mode)}</span>
+    ${isPhone() ? '' : `<span class="grp"><span class="lb">Zoom</span>${seg('fit', [['1', 'Fit'], ['0', '100 %']], st.fit ? '1' : '0')}</span>`}`;
+  const cap = CAP[(isPhone() ? 'p-' : 'd-') + st.screen];
+  const rel = Object.entries(CHOICES).filter(([, c]) => c.on.includes(st.screen) && !(c.desk && isPhone()));
+  document.getElementById('info').innerHTML = `<div class="pbox"><h3>${cap[0]}</h3><p>${cap[1]}</p></div>
+    <div class="pbox"><h3>Design choices on this screen</h3>${rel.length ? rel.map(([k, c]) => `<div class="choice"><div class="ct">${c.t}</div><div class="opts">${['A', 'B'].map(o => `<button class="opt ${CH[k] === o ? 'on' : ''}" data-ch="${k}" data-o="${o}"><b>${o} · ${c[o][0]}${CHOSEN[k] === o ? '<span class="rec">Chosen</span>' : ''}</b>${c[o][1]}</button>`).join('')}</div></div>`).join('')
+      : '<p class="pmuted">None here. This screen follows the approved style and SPEC.md.</p>'}</div>`;
+  const themes = st.mode === 'both' ? [false, true] : [st.mode === 'dark'];
+  const stage = document.getElementById('stage');
+  stage.className = 'stage' + (isPhone() ? ' row' : '') + (!isPhone() && !st.fit ? ' nofit' : '');
+  stage.innerHTML = themes.map(dk => `<div><div class="flabel">${dk ? 'Mörkt' : 'Ljust'}${isPhone() ? '' : ' · ' + (st.device === 'd1440' ? '1440 × 900' : '1100 × 900')}</div><div class="fz">${isPhone() ? phoneFrame(st.screen, dk) : deskFrame(st.device === 'd1440' ? 1440 : 1100, st.screen, dk)}</div></div>`).join('');
+  fit();
+}
+function fit() {
+  if (isPhone()) return;
+  const W = st.device === 'd1440' ? 1440 : 1100, avail = document.getElementById('stage').clientWidth - 4;
+  const z = st.fit ? Math.min(1, avail / W) : 1;
+  document.querySelectorAll('.fz').forEach(el => el.style.zoom = z);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-k], button[data-ch]'); if (!b) return;
+  if (b.dataset.ch) CH[b.dataset.ch] = b.dataset.o;
+  else if (b.dataset.k === 'fit') st.fit = b.dataset.v === '1';
+  else st[b.dataset.k] = b.dataset.v;
+  const y = scrollY; render(); scrollTo(0, y);
+});
+addEventListener('resize', fit);
+render();
+</script>
+</body>
+</html>

@@ -13,7 +13,15 @@ From [SPEC.md](SPEC.md) → Delivery:
 - Weekly target and goal weight editable in the app
 - Backup reminder banner when the last export is old
 - **Desktop version** (SPEC.md → Desktop version): wide layout with a sidebar, opens locked with a Redigera switch, backup import that merges day by day instead of replacing, welcome screen instead of the install screen on computers
-- Mockup round first: Framsteg and År on the phone, and the desktop layouts
+- Mockup round first: Framsteg and År on the phone, and the desktop layouts (done, see below)
+
+## 2026-12-15 · Stage 2 design approved
+
+Spec and mockups only, no change to the app yet.
+
+- `design/mockups-stage2.html`: the approved look for **Framsteg** and **År** on the phone, and for **Vecka, Månad, Framsteg and År** on the PC, plus the PC states: locked and unlocked top bar, the prompt when unlocking old data, editing a day, "ändringar finns inte på telefonen än" with Exportera, the welcome screen and the backup import preview. Light and dark, at 1440 and 1100 wide.
+- Chosen: weight chart with daily dots and the 7-day average line, personal bests as one card where you pick the exercise, the year as bars per month, and the key numbers beside the title in the PC header.
+- [SPEC.md](SPEC.md): new **Visual design → Stage 2** section describing these screens, and the **Delivery → Stage 2** list now includes the desktop work.
 
 ## 2026-12-15 · New app icon colors
 

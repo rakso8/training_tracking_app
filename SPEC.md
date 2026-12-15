@@ -89,7 +89,7 @@ Seeded with:
 
 ## Visual design
 
-The chosen look is **"H · Klar"** in [`design/mockups.html`](design/mockups.html). Open that file in a browser as the visual reference; it has light/dark and real-size (390×844) toggles, and its CSS holds the exact values. `design/mockups-v1.html` to `-v3.html` are earlier rounds, kept for history only. Don't build from them.
+The chosen look is **"H · Klar"** in [`design/mockups.html`](design/mockups.html). Open that file in a browser as the visual reference; it has light/dark and real-size (390×844) toggles, and its CSS holds the exact values. `design/mockups-v1.html` to `-v3.html` are earlier rounds, kept for history only. Don't build from them. Framsteg, År and the desktop layout come from the Stage 2 round, [`design/mockups-stage2.html`](design/mockups-stage2.html) (see "Stage 2" below).
 
 ### Principles
 
@@ -193,11 +193,47 @@ How the day states are drawn (week tiles, calendar, markers):
 - Cards: **calendar** (day states as above) with a legend that carries the counts ("Hantel 6 · Kondition 6 · Vila 4 · Borta 2"), **weight chart** (daily weights as small `--text3` dots joined by a thin line, 7-day average as a 3 px `--chart-line`, dashed gridlines in `--border`, axis labels 10 px `--text2`), **Övningar** (exercise name + count per row).
 - Not on this screen: separate per-type count cards (the legend has them).
 
-### Framsteg and År (same style)
+### Stage 2: Framsteg, År and the desktop layout
 
-Use the same header + cards pattern, tokens and one-fact rule:
-- **Framsteg:** header holds the current weight and the change since the start date ("86,4 kg", "−X kg sedan start"). Cards: weight chart over a selectable period (7-day average line, daily dots, goal-weight line dashed in `--text3`), sessions per week as bars stacked by session type color, and one card per exercise picked from chips: personal best as a large number plus a small line chart over time.
-- **År:** header holds the year with ‹ › (the year selector) and three key numbers in columns: total sessions, kg lost, days since start. Cards: sessions per month as bars stacked by session type color (12 bars, current month marked with `--accent`), then a simple list of months with session count and average weight.
+Approved 2026-12-15. The visual reference is [`design/mockups-stage2.html`](design/mockups-stage2.html). It has switches for device (phone, PC 1440 and 1100 wide), screen and light/dark. Where it shows A/B options, the one marked **Chosen** is the decision; the other is kept only for reference. Same tokens, header band, cards and one-fact rule as above. No new color tokens: tints use `color-mix()` on existing tokens.
+
+Chosen options: weight chart **A** (dots + average line), personal bests **B** (pick one exercise), year overview **A** (bars per month), PC header **A** (numbers beside the title). Rejected: a smooth-area weight chart, one card per exercise, a year heatmap, PC numbers under the title.
+
+**Charts (all screens)**
+- **Weight chart:** daily weights as small `--text3` dots, joined by a thin `--text3` line only when about 40 days or fewer are shown. The 7-day average is a 3 px `--chart-line`. The goal weight is a dashed `--text3` line labelled "Mål 84 kg" at the right. Dashed gridlines in `--border`, axis labels 10 px `--text2`. The newest point of the average is a `--chart-line` dot with a 2 px `--card` ring. A gap with no weights for 7 days (e.g. away) breaks the average line. Long periods label the months, short ones label the days.
+- **Session bars:** stacked by session type, Hantelträning at the bottom and Kondition on top, with a 1.5 px gap and radius 2. The weekly target is a dashed `--text3` line with its number at the left. The label of the current week or month is bold `--accent`. On År each bar has its count above it.
+- **Exercise chart:** the best value of each session over time, as a thin line with small dots in the session type's color (`--hantel` for strength exercises, `--kondition-ink` for Cykling). The personal best is a ring in `--accent` on a `--card` fill.
+- **Legends** go under the chart: 12 px `--text2` with small swatches (dot = daily weight, line = 7-day average, dashed = goal).
+
+**Framsteg (phone)**
+- Header: "Framsteg", "Sedan 16 april", label VIKT, the latest weight as the 60 px key number, and under it "−3,8 kg sedan start · 2,4 kg kvar till målet" (the change in `--positive`). The "kvar till målet" part only shows when a goal weight is set.
+- Card **Vikt**: segmented control 1 mån · 3 mån · 6 mån · Allt (default Allt), the weight chart, the legend.
+- Card **Pass per vecka**: a small Vecka | Månad segmented control in the card heading. 12 weeks (or 12 months) of stacked bars with the target line. The legend row ends with "Snitt 3,2 per vecka", which leaves out the current week and weeks spent mostly away.
+- Card **Rekord** (personal bests, option B): exercise chips at the top of the card (picker style, selected = `--accent`). Under them: heading REKORD with the date at the right; the record as a 34 px number with its unit; a 140 px chart with min/max gridlines and month labels; then SENASTE PASSEN, the last 4 sessions as date + set boxes. Opens on the first exercise (Pull-ups).
+- Record rules: reps exercises = most reps in one set ("7 reps"); Planka = longest hold ("90 s"); weight × reps = heaviest weight, then most reps at that weight ("14 kg × 10"); Cykling = highest average watts ("136 W · 30 min").
+
+**År (phone)**
+- Header: the year as the title with ‹ › (dimmed where there is no data or the year is in the future), "Sedan start 16 april", and three columns: total sessions ("pass"), "kg i år", "dagar sedan start".
+- Card **Pass per månad**: 12 bars labelled J F M A … D, counts above the bars, the current month's label in `--accent`, a legend with the year's count per type.
+- Card **Månader**: one row per month that has data: name (current month bold, with "hittills"), sessions, average weight.
+
+**Desktop layout**
+- **Width:** the wide layout starts at a 1024 px window width; grids that can go 3 across do so from 1300 px (2 across below that).
+- **Sidebar:** 232 px wide, `--card` with a 1 px `--border` on the right. At the top, the app icon (28 px, radius 7, `--accent` with the dumbbell) and "Träning". Items are 36 px high, radius 8, a 20 px line icon and a 14 px label. The selected item has a `--fill` background, weight 600 and an `--accent` icon. Order: Idag and a divider (only while unlocked), then Vecka, Månad, Framsteg, År. Inställningar (sliders icon) sits at the bottom.
+- **Top bar:** 52 px high, `--card` with a bottom border, above the content only (not over the sidebar). On the left, a phone icon and "Data från telefonen · 14 dec 21:30" (13 px `--text2`). On the right, **Uppdatera** (outline button, 32 px high, download icon), a thin divider, then the lock icon, "Redigera" and a small switch (40×24). Unlocked: open-lock icon in `--accent`, switch on in `--accent`.
+- **Unsaved changes:** the left side becomes an `--accent` dot, "3 ändringar finns inte på telefonen än" (weight 600) and a filled **Exportera** button (share icon).
+- **Unlock prompt:** turning Redigera on with data more than a day old opens a popover under the switch, with an arrow: "Datan är 3 dagar gammal", one sentence suggesting a fresh backup first, then **Hoppa över** and **Läs in backup**. The switch shows a focus ring while it is open.
+- **Header band:** same as on the phone, padding 28×32. The title and subtitle sit on the left with ‹ › right next to them; the key numbers sit on the right as columns split by thin lines (30 px numbers). Vecka shows "5 av 3 pass ✓" with the goal bar (17 rem wide) on the right. On the PC, Framsteg shows three columns: senaste vikt, kg sedan start, kg kvar till målet.
+- **Body:** padding 24×32; cards in a grid with a 16 px gap and no outer margins.
+- **Vecka:** week tiles card across the full width (56 px tiles, labels like "Mån 7", weight under each). Below it, two columns (1.3 : 1). Left: each training day with every exercise as a row with its set boxes, plus the day note. Right: the week's Vikt card (thin line through the weights, day letters on the x axis, "Snitt 87,1 kg · −0,6") and Veckoanteckning.
+- **Månad:** two columns (1.25 : 1). Left: a large calendar with 84 px cells, the day number top-left and the weight bottom-right (12 px `--text2`), weekday headings Mån … Sön, and the legend with counts. Right: the Vikt chart (7-day average) and the Övningar counts (only exercises done that month).
+- **Framsteg:** the Vikt card across the full width (period control in the card heading, chart 300 px high). Below it, a grid: Pass per vecka (16 weeks) in the first cell and the Rekord card spanning the remaining columns.
+- **År:** Pass per månad across the full width (bars up to 46 px wide, counts on the bars, month abbreviations). Below it, Månader as a table: Månad · Pass · Hantel · Kondition · Vila · Borta · Snittvikt · Mot månaden innan (decreases in `--positive`), with a Totalt row.
+- **Editing a day (unlocked):** clicking a day in Vecka or Månad opens a centered panel (28 rem wide, radius 14, `--bg`, scrim) with the same cards as the phone's day sheet (Vikt with stepper, Dagen, Övningar with Lägg till, Anteckning, Rensa dagen). Its footer says "Ändringar sparas direkt" and has a **Klar** button. While unlocked, calendar cells get a thin outline on hover.
+- **Idag on the PC (unlocked):** the phone layout in a centered column, at most 36 rem wide. Not mocked up.
+- **Welcome screen:** no sidebar or top bar. A centered 31 rem column: app icon (64 px), "Välkommen till Träning", one lead sentence, the primary button "Läs in en backup från telefonen", a card "Så hittar du backupen" with 3 numbered steps (export on the phone to iCloud Drive; iCloud Drive in File Explorer; click the button and pick the file), and a tip line pointing at the install icon in the address bar.
+- **Merge import:** a centered panel "Läs in backup". First a file card (file name, "Exporterad från telefonen 17 dec 07:15"). Then a card "Det här händer" with the summary as a 20 px line ("3 nya dagar, 5 uppdateras, inget tas bort") and the affected days listed: a tag ("Ny dag" tinted `--accent`, "Uppdateras" neutral), the date and what changed. Then one sentence on how the merge works. Footer: **Ersätt all data…** as a red text button on the left; **Avbryt** and **Slå ihop** (primary) on the right. Ersätt all data asks for confirmation before it does anything.
+- **Buttons and shadows on the PC:** in panel footers the primary button is rightmost. Floating layers (the centered panels and the popover) are the only places with a soft shadow.
 
 ## Desktop version
 
@@ -213,12 +249,12 @@ The same app, at the same address, used on the Windows PC. Decided 2026-12-15. W
 - **Responsive:** the layout follows the **window width**. Narrow (phone, or a narrow PC window) = the current single column. Wide (roughly wider than a tablet) = several columns with bigger charts.
 - Same tokens, fonts, header band with key numbers, cards and one-fact rule as on the phone. Only the arrangement changes.
 - **Desktop navigation:** a left **sidebar** instead of the bottom tab bar: **Vecka · Månad · Framsteg · År**, with **Inställningar** at the bottom. **Idag** appears at the top of the sidebar only while editing is unlocked. The app opens on **Månad**.
-- Rough wide layouts (to be refined in mockups):
+- Wide layouts, in short (details in Visual design → Stage 2):
   - **Vecka:** week tiles across the top; "what you did" and the week weight chart side by side below; the week note beside them.
   - **Månad:** large calendar on the left; weight chart on the right with the exercise counts under it.
   - **Framsteg:** one big weight chart across the full width; sessions per week and the exercise cards in a grid below.
   - **År:** the 12 monthly bars across the full width; the month list as a table below.
-- **Mockups first:** at the start of Stage 2, `design/mockups.html` gets phone versions of **Framsteg** and **År** (not mocked up yet) and desktop versions of **Vecka, Månad, Framsteg and År**, approved by the user before anything is built.
+- **Mockups:** done and approved 2026-12-15 in [`design/mockups-stage2.html`](design/mockups-stage2.html) (phone Framsteg and År, desktop Vecka, Månad, Framsteg and År, and the desktop states). The decisions are written up in Visual design → Stage 2.
 
 ### Install and first start
 
@@ -260,7 +296,7 @@ The same app, at the same address, used on the Windows PC. Decided 2026-12-15. W
 - **Data storage:** data is no longer "only on the phone". The phone is the main device, and the PC may hold a copy that can also be edited. "Import backup" merges by default instead of replacing.
 - **Data model:** `updatedAt` on every day, week note, session type, exercise and the settings; a deleted marker for cleared days. Backup format version goes up, and older backup files must still import.
 - **Install check:** the install screen applies to the iPhone only; computers get the welcome screen.
-- **Delivery → Stage 2:** add the desktop items above and the mockup round.
+- **Delivery → Stage 2:** done; the desktop items and the mockup round are listed there.
 
 ## Delivery
 
@@ -273,8 +309,16 @@ The same app, at the same address, used on the Windows PC. Decided 2026-12-15. W
 - Install check ("Installera appen först")
 
 **Stage 2**
-- **Månad**, **Framsteg** and **År** screens
-- Excel export
+- Mockup round: phone Framsteg and År, desktop layouts and states. Done and approved 2026-12-15 ([`design/mockups-stage2.html`](design/mockups-stage2.html)).
+- **Månad**, **Framsteg** and **År** screens, each with the phone and the wide layout
+- Wide layout for **Vecka**
+- Desktop navigation: the sidebar instead of the tab bar on wide windows; the app opens on Månad on a computer
+- Top bar on computers: data freshness, Uppdatera, the Redigera lock (computers open locked), the unlock prompt, and "N ändringar finns inte på telefonen än" with Exportera
+- Editing on the PC while unlocked: Idag in the sidebar, and days opened from Vecka and Månad in a centered panel
+- Welcome screen on computers instead of the install screen
+- Merge import with a preview ("3 nya dagar, 5 uppdateras, inget tas bort"; Slå ihop, or Ersätt all data): `updatedAt` on all records, deleted markers for cleared days, a new backup format version that still reads old files
+- Exportera backup in Inställningar on the PC too (also while locked)
+- Excel export (same button in Inställningar on both devices)
 - Weekly target and goal weight in the UI
 - Backup reminder banner
 
