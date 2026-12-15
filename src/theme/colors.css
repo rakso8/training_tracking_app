@@ -1,0 +1,96 @@
+/*
+ * The app's whole palette. Every color in the app comes from this file.
+ * To change a color: edit its hex value here, in both the light row (:root)
+ * and the dark row (the prefers-color-scheme block). Nothing else needs to change.
+ *
+ * Session types store a token *name* (hantel, kondition, type-3 …) and the UI uses
+ * var(--<name>), var(--on-<name>) and, if it exists, var(--<name>-ink).
+ */
+:root {
+  --bg: #F7F8FB;
+  --card: #FFFFFF;
+  --border: #E3E6EF;
+  --header: #E7EAF1;
+  --text: #13173D;
+  --text2: #5D6283;
+  --text3: #A7ABC4;
+  --fill: #EEF0F6;
+  --fill2: #DCE0EB;
+  --segment-on: #FFFFFF;
+  --accent: #2B338E;
+  --on-accent: #FFFFFF;
+
+  --hantel: #4D6DD1;
+  --on-hantel: #FFFFFF;
+  --kondition: #84D1D1;
+  --on-kondition: #13173D;
+  --kondition-ink: #3A9C9C;
+  --rest: #FCFCC6;
+  --on-rest: #8E8A45;
+  --away: #A7ABC4;
+
+  --chart-line: #4D6DD1;
+  --positive: #2B338E;
+  --danger: #C2364B;
+
+  --tab-inactive: #8E93AD;
+  --tab-bar: rgba(255, 255, 255, .92);
+  --scrim: rgba(0, 0, 0, .38);
+  --segment-shadow: rgba(0, 0, 0, .1);
+  --switch-knob: #FFFFFF;
+
+  /* Spare colors for new session types */
+  --type-3: #9B8AD8;
+  --type-4: #E3A36B;
+  --type-5: #6FB58C;
+  --type-6: #D97A9B;
+  --on-type-3: #FFFFFF;
+  --on-type-4: #13173D;
+  --on-type-5: #13173D;
+  --on-type-6: #FFFFFF;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0A0C1A;
+    --card: #141730;
+    --border: #262A4A;
+    --header: #1B1E33;
+    --text: #F1F2FA;
+    --text2: #9EA3C6;
+    --text3: #4C5178;
+    --fill: #1C2040;
+    --fill2: #2A2F55;
+    --segment-on: #353B66;
+    --accent: #FCFCC6;
+    --on-accent: #13173D;
+
+    --hantel: #6F8CEB;
+    --on-hantel: #FFFFFF;
+    --kondition: #84D1D1;
+    --on-kondition: #0A0C1A;
+    --kondition-ink: #84D1D1;
+    --rest: #34341F;
+    --on-rest: #FCFCC6;
+    --away: #4C5178;
+
+    --chart-line: #6F8CEB;
+    --positive: #A0E3E2;
+    --danger: #FF7A8A;
+
+    --tab-inactive: #666C94;
+    --tab-bar: rgba(10, 12, 26, .9);
+    --scrim: rgba(0, 0, 0, .55);
+    --segment-shadow: rgba(0, 0, 0, .4);
+    --switch-knob: #FFFFFF;
+
+    --type-3: #B3A6EA;
+    --type-4: #F0B987;
+    --type-5: #8CCBA5;
+    --type-6: #E899B5;
+    --on-type-3: #13173D;
+    --on-type-4: #13173D;
+    --on-type-5: #13173D;
+    --on-type-6: #13173D;
+  }
+}

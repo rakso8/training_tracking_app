@@ -1,0 +1,18 @@
+# Personal training data: never commit (repo is public)
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.backup.json
+backups/
+
+# Build and dependencies
+node_modules/
+dist/
+dev-dist/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
