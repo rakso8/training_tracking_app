@@ -5,16 +5,21 @@ import { useDays } from '../data/hooks.ts';
 import { addDays, formatLongDate } from '../lib/dates.ts';
 import { rolling7 } from '../lib/stats.ts';
 import { useToday } from '../lib/useToday.ts';
-import { BackupSheet } from './BackupSheet.tsx';
+import { SettingsSheet } from './SettingsSheet.tsx';
 import { DayCards } from './DayCards.tsx';
 import { WeightControl } from './Weight.tsx';
+import { BackupBanner } from '../components/BackupBanner.tsx';
+import { useEditMode } from '../lib/edit.tsx';
+import { useWide } from '../lib/layout.ts';
 
 export function IdagScreen() {
   const today = useToday();
   const [backupOpen, setBackupOpen] = useState(false);
+  const { computer } = useEditMode();
+  const wide = useWide();
 
   return (
-    <div className="screen">
+    <div className={wide ? 'screen idag-col' : 'screen'}>
       <header className="header">
         <MonthCurve today={today} />
         <div className="h-in">
@@ -32,9 +37,10 @@ export function IdagScreen() {
         </div>
       </header>
       <div className="body">
+        {!computer && <BackupBanner />}
         <DayCards date={today} />
       </div>
-      <BackupSheet open={backupOpen} onClose={() => setBackupOpen(false)} />
+      <SettingsSheet open={backupOpen} onClose={() => setBackupOpen(false)} />
     </div>
   );
 }

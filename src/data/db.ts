@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Day, Exercise, SessionType, WeekNote } from './types.ts';
+import type { Day, DeviceState, Exercise, SessionType, Settings, WeekNote } from './types.ts';
 import { SEED_EXERCISES, SEED_SESSION_TYPES } from './seed.ts';
+import { LEGACY_TIME } from './backup.ts';
 
 export interface MetaRow {
   key: string;
@@ -16,6 +17,7 @@ export const db = new Dexie('traning') as Dexie & {
   meta: EntityTable<MetaRow, 'key'>;
 };
 
+/** Stage 1. Never change a released version: add a new one below instead. */
 db.version(1).stores({
   days: 'date',
   weekNotes: 'week',
@@ -24,7 +26,34 @@ db.version(1).stores({
   meta: 'key',
 });
 
+/**
+ * Stage 2: same tables and indexes. The upgrade keeps every record and only adds fields:
+ * - updatedAt on every day, week note, session type and exercise that lacks one
+ *   (LEGACY_TIME: "older than any real change", so a merge prefers stamped edits);
+ * - the settings' "last backup" time moves to this device's own record (it is not shared in backups).
+ */
+db.version(2).stores({}).upgrade(async (tx) => {
+  const stamp = (x: { updatedAt?: string }) => { if (!x.updatedAt) x.updatedAt = LEGACY_TIME; };
+  await tx.table('days').toCollection().modify(stamp);
+  await tx.table('weekNotes').toCollection().modify(stamp);
+  await tx.table('sessionTypes').toCollection().modify(stamp);
+  await tx.table('exercises').toCollection().modify(stamp);
+
+  const meta = tx.table<MetaRow, string>('meta');
+  const row = await meta.get('settings');
+  let lastBackupAt: string | undefined;
+  if (row) {
+    const { lastBackupAt: last, ...settings } = row.value as Settings & { lastBackupAt?: string };
+    lastBackupAt = last;
+    await meta.put({ key: 'settings', value: { ...settings, updatedAt: settings.updatedAt || LEGACY_TIME } });
+  }
+  if (!(await meta.get('device'))) {
+    const device: DeviceState = { pending: [], ...(lastBackupAt ? { lastBackupAt } : {}) };
+    await meta.put({ key: 'device', value: device });
+  }
+});
+
 db.on('populate', async (tx) => {
-  await tx.table('sessionTypes').bulkAdd(SEED_SESSION_TYPES);
-  await tx.table('exercises').bulkAdd(SEED_EXERCISES);
+  await tx.table('sessionTypes').bulkAdd(SEED_SESSION_TYPES.map((t) => ({ ...t, updatedAt: LEGACY_TIME })));
+  await tx.table('exercises').bulkAdd(SEED_EXERCISES.map((e) => ({ ...e, updatedAt: LEGACY_TIME })));
 });

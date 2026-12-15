@@ -16,11 +16,15 @@ interface TileProps {
   types: SessionType[];
   today: boolean;
   future: boolean;
+  /** PC week tiles: 56 px. */
+  lg?: boolean;
 }
 
 /** A day's state: type color(s), Vila (moon), Borta (stripes), not logged (outline), future (empty). */
-export function DayTile({ day, types, today, future }: TileProps) {
+export function DayTile({ day, types, today, future, lg }: TileProps) {
   const cls = ['tile'];
+  if (lg) cls.push('lg');
+  const k = lg ? 1.25 : 1;
   if (today) cls.push('today');
   const style: CSSProperties = {};
   let content = null;
@@ -34,14 +38,14 @@ export function DayTile({ day, types, today, future }: TileProps) {
     const t = dayTypes[0];
     style.background = `var(--${t.color})`;
     style.color = `var(--on-${t.color})`;
-    content = <Icon name={t.icon} size={18} stroke={t.icon === 'bike' ? 1.7 : 1.9} />;
+    content = <Icon name={t.icon} size={18 * k} stroke={t.icon === 'bike' ? 1.7 : 1.9} />;
   } else if (day?.status === 'training' && dayTypes.length >= 2) {
     const [a, b] = dayTypes;
     style.background = `linear-gradient(135deg, var(--${a.color}) 50%, var(--${b.color}) 50%)`;
     content = (
       <>
-        <span className="corner-a" style={{ color: `var(--on-${a.color})` }}><Icon name={a.icon} size={13} stroke={2} /></span>
-        <span className="corner-b" style={{ color: `var(--on-${b.color})` }}><Icon name={b.icon} size={13} stroke={1.9} /></span>
+        <span className="corner-a" style={{ color: `var(--on-${a.color})` }}><Icon name={a.icon} size={13 * k} stroke={2} /></span>
+        <span className="corner-b" style={{ color: `var(--on-${b.color})` }}><Icon name={b.icon} size={13 * k} stroke={1.9} /></span>
       </>
     );
   } else if (day?.status === 'training') {
@@ -49,7 +53,7 @@ export function DayTile({ day, types, today, future }: TileProps) {
     content = <span className="pip" />;
   } else if (day?.status === 'rest') {
     cls.push('rest');
-    content = <Icon name="moon" size={17} stroke={1.8} />;
+    content = <Icon name="moon" size={17 * k} stroke={1.8} />;
   } else if (day?.status === 'away') {
     cls.push('away');
   } else if (!future) {

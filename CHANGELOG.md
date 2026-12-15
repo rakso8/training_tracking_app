@@ -2,18 +2,18 @@
 
 What has changed in the app, newest first. Each entry lists the commit, so the details can be found on GitHub. The app updates on the phone the next time it opens with an internet connection.
 
-## Planned: Stage 2
+## 2026-12-15 · Stage 2: Månad, Framsteg, År and the PC version
 
-From [SPEC.md](SPEC.md) → Delivery:
+Commit: see `git log` (the commit that adds this entry).
 
-- **Månad**: calendar with each day's state, session counts per type, weight chart with 7-day average, comparison with the previous month, swipe between months
-- **Framsteg**: weight chart with goal line, sessions per week, personal best per exercise
-- **År**: total sessions, kg lost, days since start, sessions per month, year selector
-- Excel export (monthly or yearly `.xlsx`)
-- Weekly target and goal weight editable in the app
-- Backup reminder banner when the last export is old
-- **Desktop version** (SPEC.md → Desktop version): wide layout with a sidebar, opens locked with a Redigera switch, backup import that merges day by day instead of replacing, welcome screen instead of the install screen on computers
-- Mockup round first: Framsteg and År on the phone, and the desktop layouts (done, see below)
+- **New: Månad.** Calendar with each day's state and the counts in the legend; sessions, average weight and change in the header, compared with the month before; weight chart with the 7-day average; exercise counts. Swipe or ‹ › between months. Tap a day to edit it.
+- **New: Framsteg.** Latest weight, change since start and what is left to the goal. Weight chart (1, 3, 6 months or everything) with the goal line; sessions per week or month against the weekly target; personal bests per exercise with a chart and the last four sessions.
+- **New: År.** Sessions, kg this year and days since start; sessions per month; a list of the months. ‹ › between years.
+- **New: the PC version.** In a window 1024 px or wider: a sidebar instead of the tab bar and bigger multi-column layouts for Vecka, Månad, Framsteg and År. On a computer the app opens on Månad in view mode. The top bar shows how fresh the data is, **Uppdatera** to read in a newer backup, and the **Redigera** lock (with a prompt to read in the latest backup first when the data is more than a day old). After edits on the PC it says how many changes are not on the phone yet, with **Exportera**. A computer with no data shows a welcome screen instead of the install screen.
+- **Changed: reading in a backup merges.** The days are compared one by one and the newer version of each day is kept, so changes on the phone and on the PC both survive. A preview shows what will happen first ("3 nya dagar, 5 uppdateras, inget tas bort"). **Ersätt all data…** is still there for restoring from scratch.
+- **New: Excel export** of a month or a year, in Inställningar (Downloads on the PC, share sheet on the phone).
+- **New:** weekly target and goal weight can be changed in Inställningar. A banner on Idag reminds you when the last backup is more than 30 days old.
+- **Data:** every day, week note, setting and list now records when it last changed, and cleared days leave a hidden "deleted" marker. The backup format is version 2. Backups from Stage 1 still read in. The upgrade keeps all data on the phone (tested with Stage 1 data).
 
 ## 2026-12-15 · Stage 2 design approved
 

@@ -89,3 +89,21 @@ export function formatWeekRange(monday: ISODate): string {
   if (a.getMonth() === b.getMonth()) return `${a.getDate()}–${b.getDate()} ${MONTHS[b.getMonth()]}`;
   return `${a.getDate()} ${MONTHS[a.getMonth()]} – ${b.getDate()} ${MONTHS[b.getMonth()]}`;
 }
+
+/** "17 dec 07:15" from an ISO time (adds the year when it is not the current one). */
+export function formatDateTime(iso: string, today: ISODate = todayISO()): string {
+  const d = new Date(iso);
+  return `${formatShortDate(toISO(d), today)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** "december 2026" style helpers */
+export const monthName = (m: number) => MONTHS[m];
+export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Days in a month, month 0–11. */
+export const daysInMonth = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
+
+/** "2026-12" → first and last date. */
+export function monthRange(y: number, m: number): [ISODate, ISODate] {
+  return [toISO(new Date(y, m, 1, 12)), toISO(new Date(y, m, daysInMonth(y, m), 12))];
+}

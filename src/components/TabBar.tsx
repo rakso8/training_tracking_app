@@ -2,7 +2,7 @@ import { Icon } from './Icon.tsx';
 
 export type Tab = 'idag' | 'vecka' | 'manad' | 'framsteg' | 'ar';
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
+export const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'idag', label: 'Idag', icon: 'sun' },
   { id: 'vecka', label: 'Vecka', icon: 'week' },
   { id: 'manad', label: 'Månad', icon: 'cal' },
@@ -10,10 +10,10 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'ar', label: 'År', icon: 'bars' },
 ];
 
-export function TabBar({ active, onSelect }: { active: Tab; onSelect: (t: Tab) => void }) {
+export function TabBar({ active, onSelect, showIdag = true }: { active: Tab; onSelect: (t: Tab) => void; showIdag?: boolean }) {
   return (
     <nav className="tabbar" aria-label="Flikar">
-      {TABS.map((t) => (
+      {TABS.filter((t) => showIdag || t.id !== 'idag').map((t) => (
         <button
           key={t.id}
           className="tab"

@@ -16,7 +16,7 @@ Single user. No accounts, no sharing.
 - **Stack:** React + TypeScript + Vite, Dexie (IndexedDB) for storage, Chart.js for charts, vite-plugin-pwa for offline/install.
 - **Language:** Swedish UI.
 - **Design:** follows the `apple-design` skill: iOS look and feel, spring motion, swipe gestures, sheets, respects reduced motion, follows system light/dark mode, large tap targets.
-- **Navigation:** bottom tab bar: **Idag / Vecka / Månad / Framsteg / År**.
+- **Navigation:** bottom tab bar: **Idag / Vecka / Månad / Framsteg / År**. Wide windows (from 1024 px) get a left sidebar instead (see Desktop version).
 - **Colors:** one consistent color per session type, used everywhere.
 
 ## Hosting and data safety
@@ -29,13 +29,13 @@ Single user. No accounts, no sharing.
 
 ## Data storage
 
-- All data lives **only on the phone**, in the installed home-screen app's own storage.
-- On iOS the home-screen app's storage is **separate from Safari**. If the app is opened in a regular Safari tab, it shows an *"Installera appen först"* screen instead of letting you log.
+- The **phone is the main device**: data lives in the installed home-screen app's own storage. The PC may hold a copy, read in from a backup, that can also be edited behind a lock (see Desktop version).
+- On iOS the home-screen app's storage is **separate from Safari**. If the app is opened in a regular Safari tab, it shows an *"Installera appen först"* screen instead of letting you log. This install check applies to the **iPhone only**; computers open straight in, with a welcome screen when there is no data yet.
 - ⚠️ On iOS, **removing the home-screen icon deletes the app's data**. Backups matter.
 - **Export backup:** a JSON file through the iOS share sheet; save it to iCloud Drive.
-- **Import backup:** load a backup file. Used on the PC (same app in a desktop browser, via iCloud Drive / iCloud.com) and for restoring.
-- **Backup reminder:** an in-app banner when the last export is old (e.g. more than 30 days).
-- **Excel export:** monthly or yearly `.xlsx` (one row per day plus a sessions sheet), as an archive that doesn't need the app.
+- **Import backup:** load a backup file. It **merges by default** (day by day, newest change wins, with a preview first) and can also **replace all data** for restoring from scratch. Used on the PC (same app in a desktop browser, via iCloud Drive / iCloud.com), on the phone for changes made on the PC, and for restoring.
+- **Backup reminder:** a banner on Idag (phone) when the last export is more than 30 days old or there is none. "Inte nu" hides it for 7 days.
+- **Excel export:** monthly or yearly `.xlsx`, as an archive that doesn't need the app: sheet *Dagar* (one row per day: date, weekday, week, status, sessions, session types, weight, exercises, note), sheet *Pass* (one row per set) and sheet *Veckoanteckningar*. In Inställningar on both devices.
 - Built so cloud sync could be added later without a rewrite (keep storage behind a small repository layer).
 - **No notifications** in version 1. iPhone web apps need a push server for those. Use an iPhone Reminder for daily weigh-ins.
 
@@ -48,10 +48,12 @@ Single user. No accounts, no sharing.
 - `sessionTypes`: zero or more session type ids (several per day allowed, like the old `xo`)
 - `note`: free text, optional
 - `exercises`: list of exercise entries
+- `updatedAt`: when the day last changed (used by the merge import)
+- `deleted`: a cleared day is kept as an empty record with this marker and an `updatedAt`, so a merge with another device's copy does not bring it back. The screens never show these markers.
 
-**Session type** (editable list): name, color. Seeded with **Hantelträning** and **Kondition**.
+**Session type** (editable list): name, color, `updatedAt`. Seeded with **Hantelträning** and **Kondition**.
 
-**Exercise** (editable list): name and measurement type:
+**Exercise** (editable list): name, measurement type and `updatedAt`:
 - `reps`: reps per set
 - `time`: seconds
 - `weightReps`: weight × reps per set
@@ -68,9 +70,13 @@ Seeded with:
 
 **Exercise entry:** exercise id, sets/values per its type, optional note.
 
-**Week note:** free text per ISO week (weeks start Monday).
+**Week note:** free text per ISO week (weeks start Monday), with `updatedAt`; a removed note is kept as a deleted marker.
 
-**Settings:** start date (**2026-04-16**, used for "days since start" and the training-week counter), weekly session target (default **3**), optional goal weight, last backup time.
+**Settings** (shared through backups): start date (**2026-04-16**, used for "days since start" and the training-week counter), weekly session target (default **3**), optional goal weight, `updatedAt`.
+
+**This device's own record** (never in backups): last backup export time, the last backup read in (when it was exported and from which device), and the changes made here since the last export.
+
+**Backup file:** JSON, `format` **2** (Stage 2): everything above including deleted markers, plus `exportedAt` and the exporting device (`phone` / `computer`). Format **1** files (Stage 1) still import: records without `updatedAt` count as older than any stamped change. The database upgrade from Stage 1 keeps every record and only fills in the missing `updatedAt` values.
 
 ### Rules
 
@@ -291,7 +297,7 @@ The same app, at the same address, used on the Windows PC. Decided 2026-12-15. W
 - **Light/dark:** the same Utseende setting. **Auto** follows Windows' light/dark setting. Each device remembers its own choice.
 - **Built together with Stage 2:** Månad, Framsteg and År are built with both layouts from the start, Vecka gets its wide layout in the same stage, and the desktop parts (sidebar, top bar, edit lock, welcome screen, merge import) are part of Stage 2.
 
-### Changes elsewhere (to apply when Stage 2 is built)
+### Changes elsewhere (applied when Stage 2 was built, 2026-12-15)
 
 - **Data storage:** data is no longer "only on the phone". The phone is the main device, and the PC may hold a copy that can also be edited. "Import backup" merges by default instead of replacing.
 - **Data model:** `updatedAt` on every day, week note, session type, exercise and the settings; a deleted marker for cleared days. Backup format version goes up, and older backup files must still import.
@@ -308,7 +314,7 @@ The same app, at the same address, used on the Windows PC. Decided 2026-12-15. W
 - One-time Excel import script → backup file
 - Install check ("Installera appen först")
 
-**Stage 2**
+**Stage 2** (built 2026-12-15)
 - Mockup round: phone Framsteg and År, desktop layouts and states. Done and approved 2026-12-15 ([`design/mockups-stage2.html`](design/mockups-stage2.html)).
 - **Månad**, **Framsteg** and **År** screens, each with the phone and the wide layout
 - Wide layout for **Vecka**
