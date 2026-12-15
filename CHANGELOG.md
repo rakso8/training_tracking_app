@@ -1,0 +1,42 @@
+# Changelog
+
+What has changed in the app, newest first. Each entry lists the commit, so the details can be found on GitHub. The app updates on the phone the next time it opens with an internet connection.
+
+## Planned: Stage 2
+
+From [SPEC.md](SPEC.md) → Delivery:
+
+- **Månad**: calendar with each day's state, session counts per type, weight chart with 7-day average, comparison with the previous month, swipe between months
+- **Framsteg**: weight chart with goal line, sessions per week, personal best per exercise
+- **År**: total sessions, kg lost, days since start, sessions per month, year selector
+- Excel export (monthly or yearly `.xlsx`)
+- Weekly target and goal weight editable in the app
+- Backup reminder banner when the last export is old
+
+## 2026-12-15 · Light/dark choice, grey dark mode
+
+Commit `29a880d`
+
+- **New:** Inställningar → Utseende with **Auto** (follows the phone), **Ljust** and **Mörkt**. Saved on the device, not in backups.
+- **Changed:** dark mode uses neutral dark greys instead of navy blue. Color is kept only where it means something: session types, rest days and the accent.
+- **Changed:** the ⋯ sheet on Idag is renamed from "Data och backup" to **Inställningar**.
+
+## 2026-12-15 · Stage 1: first version live
+
+Commit `19ba07d`. Published at https://rakso8.github.io/training_tracking_app/
+
+- **Idag**: weight with − / + (0,1 kg steps, starts from the last weight) and a decimal keypad; Träning / Vila / Borta; Hantelträning and Kondition toggles; exercises with sets; day note; this month's weight curve faded behind the weight.
+- **Logga set** sheet: pick an exercise, sets with steppers, band / variant option, "Förra gången", Spara.
+- **Vecka**: sessions against the weekly target, day tiles with weights, what was done on training days, the week's weight chart, week note. Swipe or ‹ › between weeks; tap a day to edit or clear it.
+- **Backup**: export to a JSON file (share sheet on the phone, download on the PC) and import with a check of the file.
+- **Install check**: "Installera appen först" when the app is opened in Safari instead of from the home screen.
+- **Offline and installable** (PWA); publishes to GitHub Pages on every push.
+- **One-time Excel import** script (`npm run import-excel`): turns `training_2026.xlsx` into a backup file and checks sessions per month against the sheet.
+- Månad, Framsteg and År are placeholders until Stage 2.
+
+## 2026-12-15 · Spec and design
+
+Commit `fb879a4`
+
+- [SPEC.md](SPEC.md): the agreed design for the app.
+- `design/mockups.html`: the chosen visual style, "H · Klar".
