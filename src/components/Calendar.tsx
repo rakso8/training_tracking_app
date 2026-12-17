@@ -8,8 +8,8 @@ import { dayStateLabel } from './DayTile.tsx';
 const TINT: Record<string, number> = { hantel: 17, kondition: 30 };
 const tint = (t: SessionType) => `color-mix(in srgb, var(--${t.color}) ${TINT[t.color] ?? 24}%, transparent)`;
 
-/** "Hantelträning" → "Hantel" for legends. */
-export const typeShort = (t: SessionType) => t.name.replace(/träning$/i, '') || t.name;
+/** Short name for legends: "Styrka", "Kondition" (falls back to the name without "träning"). */
+export const typeShort = (t: SessionType) => t.short || t.name.replace(/träning$/i, '') || t.name;
 
 interface Props {
   year: number;

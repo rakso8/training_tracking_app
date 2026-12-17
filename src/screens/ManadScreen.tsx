@@ -10,7 +10,7 @@ import { addDays, capitalize, daysInMonth, monthName, monthRange, MONTHS_SHORT }
 import { useEditMode } from '../lib/edit.tsx';
 import { formatKg, formatKgDiff } from '../lib/format.ts';
 import { useWide } from '../lib/layout.ts';
-import { average, sessionCount } from '../lib/stats.ts';
+import { average, countsOnDay, sessionCount } from '../lib/stats.ts';
 import { useToday } from '../lib/useToday.ts';
 import { DaySheet } from './DaySheet.tsx';
 
@@ -92,7 +92,7 @@ function MonthBody({ year, month, from, to, today, days, monthDays, wide, onOpen
   const types = useSessionTypes();
   const exercises = useExercises();
   const counts = exercises
-    .map((e) => ({ e, n: monthDays.filter((d) => d.exercises.some((x) => x.exerciseId === e.id)).length }))
+    .map((e) => ({ e, n: monthDays.filter((d) => countsOnDay(d, e) && d.exercises.some((x) => x.exerciseId === e.id)).length }))
     .filter((x) => x.n > 0)
     .sort((a, b) => b.n - a.n);
 

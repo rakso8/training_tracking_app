@@ -7,7 +7,7 @@
  * the record, so backups from two devices can be merged (see src/data/backup.ts).
  * Deleted markers are invisible to the screens: getDay/getDays skip them.
  */
-import { db } from './db.ts';
+import { db, refreshSeedLists } from './db.ts';
 import { DEFAULT_SETTINGS } from './seed.ts';
 import {
   LEGACY_TIME, SETTINGS_KEY, dayKey, deletedDay, isEmptyDay, planMerge, sameContent, weekKeyOf,
@@ -142,9 +142,10 @@ export function saveEntry(d: Day, entry: ExerciseEntry, exercise: Exercise): Day
   const i = d.exercises.findIndex((e) => e.id === entry.id);
   const exercises = i >= 0 ? d.exercises.map((e, j) => (j === i ? entry : e)) : [...d.exercises, entry];
   let { status, sessionTypes } = d;
-  // Logging an exercise on a day without a session type marks the exercise's usual type.
-  if (sessionTypes.length === 0 && (status === 'unlogged' || status === 'training') && exercise.defaultSessionType) {
-    sessionTypes = [exercise.defaultSessionType];
+  // Logging an exercise marks its session type on the day (a Vila/Borta day is left as it is).
+  const type = exercise.defaultSessionType;
+  if (type && !sessionTypes.includes(type) && (status === 'unlogged' || status === 'training')) {
+    sessionTypes = [...sessionTypes, type];
     status = 'training';
   }
   return { ...d, exercises, status, sessionTypes };
@@ -279,6 +280,8 @@ export async function replaceWithBackup(b: Backup): Promise<void> {
     await db.days.bulkPut(b.days);
     await db.weekNotes.bulkPut(b.weekNotes as WeekNote[]);
     await db.meta.put({ key: 'settings', value: b.settings });
+    // A backup from an older version lacks the current built-in types and exercises.
+    await refreshSeedLists(db.sessionTypes, db.exercises);
     // Keep this device's own "last backup" time.
     await updateDevice((d) => ({ ...d, pending: [], lastImport: importedFrom(b) }));
   });

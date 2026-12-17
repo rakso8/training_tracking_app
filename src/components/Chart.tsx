@@ -341,10 +341,14 @@ interface ExerciseChartProps {
   end: string;
   height: number;
   unit: string;
+  /** How values read (default: "12,5"); running pace reads "5:29". */
+  format?: (v: number) => string;
+  /** Lower is better (running pace): the axis is flipped so better is still up. */
+  reverse?: boolean;
 }
 
 /** The best value of each session over time; the personal best is an accent ring. */
-export function ExerciseChart({ points, best, color, end, height, unit }: ExerciseChartProps) {
+export function ExerciseChart({ points, best, color, end, height, unit, format = formatNumber, reverse = false }: ExerciseChartProps) {
   const first = points[0].date;
   const N = Math.max(1, daysBetween(first, end));
   const data = points.map((p) => ({ x: daysBetween(first, p.date), y: p.v }));
@@ -360,7 +364,7 @@ export function ExerciseChart({ points, best, color, end, height, unit }: Exerci
   return (
     <ChartCanvas
       height={height}
-      label={`Bästa per pass, ${points.length} pass, rekord ${points[best].v} ${unit}`}
+      label={`Bästa per pass, ${points.length} pass, rekord ${format(points[best].v)} ${unit}`}
       deps={key}
       build={(): ChartConfiguration<'line'> => {
         const c = tok(`${color}-ink`, color);
@@ -383,8 +387,8 @@ export function ExerciseChart({ points, best, color, end, height, unit }: Exerci
                 grid: { display: false }, border: { display: false },
               },
               y: {
-                min: min - pad, max: max + pad, afterBuildTicks: placeTicks(min === max ? [min] : [min, max]),
-                ticks: { color: tok('text2'), callback: (v) => formatNumber(Number(v)), padding: 6 },
+                min: min - pad, max: max + pad, reverse, afterBuildTicks: placeTicks(min === max ? [min] : [min, max]),
+                ticks: { color: tok('text2'), callback: (v) => format(Number(v)), padding: 6 },
                 grid: grid(), border: { display: false, ...dashGrid },
               },
             },
@@ -395,7 +399,7 @@ export function ExerciseChart({ points, best, color, end, height, unit }: Exerci
                 filter: (item) => item.dataset.label === 'Pass',
                 callbacks: {
                   title: (items) => { const p = points[items[0].dataIndex]; const f = fromISO(p.date); return `${f.getDate()} ${MONTHS_SHORT[f.getMonth()]}`; },
-                  label: (item) => `${formatNumber(item.parsed.y ?? 0)} ${unit}`,
+                  label: (item) => `${format(item.parsed.y ?? 0)} ${unit}`,
                 },
               },
             },

@@ -10,7 +10,7 @@
  * Spreadsheet layout (one sheet per month: jan … dec; "tot" is derived and skipped):
  *   A1        first day of the month
  *   B3:B33    date · C = weight (kg) · D = day note ("-" = empty)
- *   G3:G8     "vecka N" (ISO week) · H..N = Mon..Sun codes: x = Hantelträning, o = Kondition,
+ *   G3:G8     "vecka N" (ISO week) · H..N = Mon..Sun codes: x = Styrketräning (was Hantelträning), o = Kondition,
  *             xo = both, "-" = away / no data, empty = rest or nothing
  *             A week spanning two months is on both sheets; only cells whose date is in the
  *             sheet's own month are used.

@@ -27,7 +27,7 @@ test('excel export reads back with days, sets and week notes', async () => {
   assert.equal((days.getCell('A2').value as Date).toISOString().slice(0, 10), '2026-12-01');
   assert.equal(days.getCell('B2').value, 'Tisdag');
   assert.equal(days.getCell('E2').value, 2);
-  assert.equal(days.getCell('F2').value, 'Hantelträning, Kondition');
+  assert.equal(days.getCell('F2').value, 'Styrketräning, Kondition');
   assert.equal(days.getCell('G2').value, 87.8);
   assert.equal(days.getCell('I2').value, 'Bra & <stark>');
   assert.equal(days.getCell('D4').value, null); // deleted day shows as empty

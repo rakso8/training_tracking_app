@@ -53,6 +53,30 @@ db.version(2).stores({}).upgrade(async (tx) => {
   }
 });
 
+/** The two calls refreshSeedLists needs from a table (works for both Dexie table typings). */
+interface Store<T> { get(id: string): PromiseLike<T | undefined>; put(x: T): PromiseLike<unknown> }
+
+/**
+ * Brings the built-in session types and exercises up to the current seed: adds missing ones and
+ * replaces ones nobody has changed since they were seeded (stamped LEGACY_TIME). The new versions
+ * get a fresh updatedAt, so a merge with an older device's backup keeps them.
+ * Used by the version 3 upgrade and after restoring an older backup.
+ */
+export async function refreshSeedLists(sessionTypes: Store<SessionType>, exercises: Store<Exercise>) {
+  const stamp = new Date().toISOString();
+  const untouched = (x: { updatedAt?: string } | undefined) => !x || !x.updatedAt || x.updatedAt <= LEGACY_TIME;
+  for (const t of SEED_SESSION_TYPES) if (untouched(await sessionTypes.get(t.id))) await sessionTypes.put({ ...t, updatedAt: stamp });
+  for (const e of SEED_EXERCISES) if (untouched(await exercises.get(e.id))) await exercises.put({ ...e, updatedAt: stamp });
+}
+
+/**
+ * Version 3: Hantelträning is renamed Styrketräning; Kondition gets its own exercises
+ * (Cykling → Cykel, plus Löpning, Simning, Hopprep). Days are not touched.
+ */
+db.version(3).stores({}).upgrade(async (tx) => {
+  await refreshSeedLists(tx.table('sessionTypes'), tx.table('exercises'));
+});
+
 db.on('populate', async (tx) => {
   await tx.table('sessionTypes').bulkAdd(SEED_SESSION_TYPES.map((t) => ({ ...t, updatedAt: LEGACY_TIME })));
   await tx.table('exercises').bulkAdd(SEED_EXERCISES.map((e) => ({ ...e, updatedAt: LEGACY_TIME })));

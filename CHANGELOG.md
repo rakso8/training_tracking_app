@@ -2,6 +2,21 @@
 
 What has changed in the app, newest first. Each entry lists the commit, so the details can be found on GitHub. The app updates on the phone the next time it opens with an internet connection.
 
+## 2026-12-17 · Styrketräning and Kondition types
+
+- **Changed:** Hantelträning is now called **Styrketräning** ("Styrka" in legends). All earlier days keep their type.
+- **Changed:** the **Övningar** card only shows while Styrketräning is on, and its "Lägg till" only offers the strength exercises.
+- **New:** while **Kondition** is on, a Kondition card offers **Cykel, Löpning, Simning and Hopprep**. Each one asks only for what fits it:
+  - Cykel: time and average watts (Cykling is renamed Cykel; earlier rides show up here).
+  - Löpning: distance (km) and time; the pace (min/km) is worked out for you.
+  - Simning: distance in meters, and pool or lake.
+  - Hopprep: sets of seconds, like Planka.
+- **Changed:** turning a type off for a day hides its exercises but keeps them; they come back if you turn it on again. Hidden exercises don't count in Vecka, Månad, Framsteg or the Excel export.
+- **New:** Framsteg shows personal bests for the new exercises. The best run is the fastest pace, and the best swim is the longest.
+- **New:** the Excel export's Pass sheet has Km and Meter columns.
+- **Fixed:** an exercise sheet reopened quickly, while still closing, could show the previous exercise's fields.
+- **Data:** a database upgrade adds the new exercises on a phone that already has data. Days are not changed.
+
 ## 2026-12-15 · Stage 2: Månad, Framsteg, År and the PC version
 
 Commit: see `git log` (the commit that adds this entry).

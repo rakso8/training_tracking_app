@@ -9,7 +9,7 @@ import { addDays, formatShortDate, fromISO, MONTHS, MONTHS_SHORT, WEEKDAYS_SHORT
 import { formatKg, formatKgDiff, formatNumber } from '../lib/format.ts';
 import { useWide, useWide3 } from '../lib/layout.ts';
 import {
-  bestIndex, exerciseSeries, groupAverage, monthGroups, recordLabel, setLabel, weekGroups,
+  bestIndex, chartUnit, exerciseSeries, formatValue, lowerIsBetter, groupAverage, monthGroups, recordLabel, setLabel, weekGroups,
 } from '../lib/stats.ts';
 import { useToday } from '../lib/useToday.ts';
 
@@ -148,7 +148,6 @@ function RecordCard({ days, exercises, today, wide, span }: {
   const b = pts.length ? bestIndex(pts, ex.kind) : -1;
   const [value, unit] = b >= 0 ? recordLabel(ex.kind, pts[b]) : ['', ''];
   const color = ex.defaultSessionType === 'kondition' ? 'kondition' : 'hantel';
-  const chartUnit = ex.kind === 'weightReps' ? 'kg' : ex.kind === 'cardio' ? 'W' : ex.kind === 'time' ? 's' : 'reps';
   return (
     <section className="card rec-card" style={span > 1 ? { gridColumn: `span ${span}` } : undefined} aria-label="Rekord">
       <div className="picker in-card" role="group" aria-label="Övning">
@@ -163,7 +162,7 @@ function RecordCard({ days, exercises, today, wide, span }: {
           <div className="card-h">Rekord<span className="r">{formatShortDate(pts[b].date, today)}</span></div>
           <div className="pb-row"><span className="pb-v">{value}<small>{unit}</small></span></div>
           <div className="chart-wrap">
-            <ExerciseChart points={pts} best={b} color={color} end={today} height={wide ? 160 : 140} unit={chartUnit} />
+            <ExerciseChart points={pts} best={b} color={color} end={today} height={wide ? 160 : 140} unit={chartUnit(ex.kind)} format={(v) => formatValue(ex.kind, v)} reverse={lowerIsBetter(ex.kind)} />
           </div>
           <div className="card-h" style={{ marginTop: '.875rem' }}>Senaste passen</div>
           <div className="lastrows">

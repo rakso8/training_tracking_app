@@ -39,7 +39,7 @@ test('a day only in the backup is added', () => {
   assert.equal(p.counts.newDays, 1);
   assert.deepEqual(p.put.days.map((d) => d.date), ['2026-12-15']);
   assert.equal(p.rows[0].kind, 'new');
-  assert.equal(p.rows[0].detail, 'Hantelträning · 87,0 kg');
+  assert.equal(p.rows[0].detail, 'Styrketräning · 87,0 kg');
 });
 
 test('a day only on this device survives', () => {

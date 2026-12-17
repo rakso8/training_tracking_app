@@ -51,22 +51,29 @@ Single user. No accounts, no sharing.
 - `updatedAt`: when the day last changed (used by the merge import)
 - `deleted`: a cleared day is kept as an empty record with this marker and an `updatedAt`, so a merge with another device's copy does not bring it back. The screens never show these markers.
 
-**Session type** (editable list): name, color, `updatedAt`. Seeded with **Hantelträning** and **Kondition**.
+**Session type** (editable list): name, short name for legends, color, `updatedAt`. Seeded with **Styrketräning** (short "Styrka"; id and color token `hantel`, kept from when it was called Hantelträning) and **Kondition**.
 
-**Exercise** (editable list): name, measurement type and `updatedAt`:
+**Exercise** (editable list): name, measurement type, the session type it belongs to, and `updatedAt`:
 - `reps`: reps per set
-- `time`: seconds
+- `time`: seconds per set
 - `weightReps`: weight × reps per set
 - `cardio`: minutes + average watts
+- `run`: distance in km + total time; the pace (min/km) is worked out, not typed
+- `swim`: distance in meters (steps of 25 m)
 
 Seeded with:
-| Exercise | Type | Extra |
-|---|---|---|
-| Pull-ups | reps | band assistance yes/no |
-| Armhävningar | reps | variant: knä / full |
-| Planka | time | |
-| Bulgarian split squats | weightReps | |
-| Cykling | cardio | |
+| Exercise | Session type | Type | Extra |
+|---|---|---|---|
+| Pull-ups | Styrketräning | reps | band assistance yes/no |
+| Armhävningar | Styrketräning | reps | variant: knä / full |
+| Planka | Styrketräning | time | |
+| Bulgarian split squats | Styrketräning | weightReps | |
+| Cykel | Kondition | cardio | (id `cykling`, called Cykling before) |
+| Löpning | Kondition | run | |
+| Simning | Kondition | swim | var: pool / sjö |
+| Hopprep | Kondition | time | sets of seconds, like Planka |
+
+An exercise entry counts (in Vecka, Månad, Framsteg and the Excel export) only while its session type is on for that day. Turning a type off hides its entries; they stay saved and come back when it is turned on again. Database version 3 renames the type and adds the new exercises on devices that already have data; days are not touched.
 
 **Exercise entry:** exercise id, sets/values per its type, optional note.
 
@@ -181,12 +188,15 @@ How the day states are drawn (week tiles, calendar, markers):
 **Idag**
 - Header: "Idag", the date ("Torsdag 17 december"), label VIKT, the weight as the key number with `[−]` `[+]` buttons (steps of 0,1 kg, prefilled with yesterday's weight; tapping the number opens a decimal keypad), and "Igår 86,7" under it.
 - Behind the weight, faded: this month's weight curve (7-day average) as a background decoration. `--chart-line` with a gradient fill, about 50 % opacity, fading out toward the left so the number stays readable. No axes or labels.
-- Cards: **Dagen** (segmented status + the two session type toggles), **Övningar** (one row per exercise: name and set values; "+ Lägg till" in the card heading), **Anteckning**.
+- Cards: **Dagen** (segmented status + the session type toggles Styrketräning and Kondition), then one card per type that is on, then **Anteckning**:
+  - **Övningar** (only while Styrketräning is on): one row per strength exercise (name and set values); "+ Lägg till" in the card heading.
+  - **Kondition** (only while Kondition is on): four choices in a 2 × 2 grid, **+ Cykel**, **+ Löpning**, **+ Simning**, **+ Hopprep**, then one row per logged entry. Tapping a choice opens the sheet for that exercise directly.
 - Not on this screen: week graph, 7-day average, week number.
 
-**Logga set** (sheet from "Lägg till" on Idag)
-- Title "Lägg till övning" with a close button. Exercise picker as a row of chips (selected = `--accent`).
-- A card with the heading "Reps" (shown once) and one row per set: "Set 1" + `[ − | 6 | + ]`, prefilled from last time, and a dashed "+ Set" row. The fields follow the exercise's measurement type (reps, seconds, weight × reps, minutes + watts).
+**Logga set** (sheet from "Lägg till" or a Kondition choice)
+- From "Lägg till": title "Lägg till övning" with a close button, and a picker with only that type's exercises as a row of chips (selected = `--accent`). From a Kondition choice: the exercise's name as the title and no picker. Editing an entry: "Ändra …" and a "Ta bort" link.
+- Strength exercises and Hopprep: a card with the heading "Reps" or "Sekunder" (shown once) and one row per set: "Set 1" + `[ − | 6 | + ]`, prefilled from last time, and a dashed "+ Set" row.
+- Cykel: Tid (min) and Snitteffekt (W). Löpning: Distans (km, steps of 0,1), Tid (min + s), and Tempo worked out ("5:29 min/km"). Simning: Distans (m, steps of 25) and Var: Pool / Sjö.
 - Exercise options as their own row (e.g. "Med gummiband" switch for pull-ups), then "Förra gången: 6 · 5 · 5", then the "Spara" button.
 
 **Vecka**
@@ -208,7 +218,7 @@ Chosen options: weight chart **A** (dots + average line), personal bests **B** (
 **Charts (all screens)**
 - **Weight chart:** daily weights as small `--text3` dots, joined by a thin `--text3` line only when about 40 days or fewer are shown. The 7-day average is a 3 px `--chart-line`. The goal weight is a dashed `--text3` line labelled "Mål 84 kg" at the right. Dashed gridlines in `--border`, axis labels 10 px `--text2`. The newest point of the average is a `--chart-line` dot with a 2 px `--card` ring. A gap with no weights for 7 days (e.g. away) breaks the average line. Long periods label the months, short ones label the days.
 - **Session bars:** stacked by session type, Hantelträning at the bottom and Kondition on top, with a 1.5 px gap and radius 2. The weekly target is a dashed `--text3` line with its number at the left. The label of the current week or month is bold `--accent`. On År each bar has its count above it.
-- **Exercise chart:** the best value of each session over time, as a thin line with small dots in the session type's color (`--hantel` for strength exercises, `--kondition-ink` for Cykling). The personal best is a ring in `--accent` on a `--card` fill.
+- **Exercise chart:** the best value of each session over time, as a thin line with small dots in the session type's color (`--hantel` for strength exercises, `--kondition-ink` for Kondition exercises). The personal best is a ring in `--accent` on a `--card` fill.
 - **Legends** go under the chart: 12 px `--text2` with small swatches (dot = daily weight, line = 7-day average, dashed = goal).
 
 **Framsteg (phone)**
@@ -216,7 +226,7 @@ Chosen options: weight chart **A** (dots + average line), personal bests **B** (
 - Card **Vikt**: segmented control 1 mån · 3 mån · 6 mån · Allt (default Allt), the weight chart, the legend.
 - Card **Pass per vecka**: a small Vecka | Månad segmented control in the card heading. 12 weeks (or 12 months) of stacked bars with the target line. The legend row ends with "Snitt 3,2 per vecka", which leaves out the current week and weeks spent mostly away.
 - Card **Rekord** (personal bests, option B): exercise chips at the top of the card (picker style, selected = `--accent`). Under them: heading REKORD with the date at the right; the record as a 34 px number with its unit; a 140 px chart with min/max gridlines and month labels; then SENASTE PASSEN, the last 4 sessions as date + set boxes. Opens on the first exercise (Pull-ups).
-- Record rules: reps exercises = most reps in one set ("7 reps"); Planka = longest hold ("90 s"); weight × reps = heaviest weight, then most reps at that weight ("14 kg × 10"); Cykling = highest average watts ("136 W · 30 min").
+- Record rules: reps exercises = most reps in one set ("7 reps"); Planka = longest hold ("90 s"); weight × reps = heaviest weight, then most reps at that weight ("14 kg × 10"); Cykel = highest average watts ("136 W · 30 min"); Löpning = fastest pace, then longest distance ("5:29 min/km · 5,2 km"; its chart axis is flipped so faster is up); Simning = longest distance ("1 500 m"); Hopprep = longest set, like Planka.
 
 **År (phone)**
 - Header: the year as the title with ‹ › (dimmed where there is no data or the year is in the future), "Sedan start 16 april", and three columns: total sessions ("pass"), "kg i år", "dagar sedan start".

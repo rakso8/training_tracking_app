@@ -2,15 +2,23 @@
 
 export type DayStatus = 'training' | 'rest' | 'away' | 'unlogged';
 
-/** reps: reps per set · time: seconds · weightReps: kg × reps · cardio: minutes + average watts */
-export type MeasureKind = 'reps' | 'time' | 'weightReps' | 'cardio';
+/**
+ * reps: reps per set · time: seconds per set · weightReps: kg × reps per set
+ * cardio: minutes + average watts · run: km + total time in seconds (pace is worked out) · swim: meters
+ */
+export type MeasureKind = 'reps' | 'time' | 'weightReps' | 'cardio' | 'run' | 'swim';
 
 export interface SetValue {
   reps?: number;
+  /** time: seconds per set · run: total time */
   seconds?: number;
   weight?: number;
   minutes?: number;
   watts?: number;
+  /** run: distance */
+  km?: number;
+  /** swim: distance */
+  meters?: number;
 }
 
 export interface ExerciseEntry {
@@ -46,6 +54,8 @@ export interface SessionType {
   /** A color token name from src/theme/colors.css, e.g. "hantel", "type-3". Never a hex value. */
   color: string;
   icon: IconName;
+  /** Short name for legends, e.g. "Styrka". */
+  short?: string;
   order: number;
   updatedAt?: string;
 }
@@ -60,7 +70,10 @@ export interface Exercise {
   shortName?: string;
   kind: MeasureKind;
   option?: ExerciseOption;
-  /** Session type selected automatically when this exercise is logged on a day without one. */
+  /**
+   * The session type the exercise belongs to: the day lists it under that type,
+   * and logging it marks the type on the day.
+   */
   defaultSessionType?: string;
   order: number;
   updatedAt?: string;

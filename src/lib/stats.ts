@@ -2,6 +2,19 @@ import type { Day, Exercise, ExerciseEntry, SetValue } from '../data/types.ts';
 import { formatNumber } from './format.ts';
 import { addDays, isoWeek, mondayOf, MONTHS, MONTHS_SHORT, weekDates } from './dates.ts';
 
+/**
+ * An exercise entry counts only while its session type is on for the day: turning a type off
+ * hides its entries (they stay saved and come back when the type is turned on again).
+ */
+export function countsOnDay(d: Day, ex: Exercise | undefined): boolean {
+  return !ex?.defaultSessionType || d.sessionTypes.includes(ex.defaultSessionType);
+}
+
+/** The day's entries that count (see countsOnDay). */
+export function activeEntries(d: Day, exercises: Exercise[]): ExerciseEntry[] {
+  return d.exercises.filter((e) => countsOnDay(d, exercises.find((x) => x.id === e.exerciseId)));
+}
+
 /** A session counts once per session type per day; away days never count. */
 export function sessionCount(days: Day[]): number {
   return days.reduce((n, d) => n + (d.status === 'away' ? 0 : d.sessionTypes.length), 0);
@@ -16,6 +29,25 @@ export function rolling7(values: (number | undefined)[]): (number | undefined)[]
   return values.map((_, i) => average(values.slice(Math.max(0, i - 6), i + 1).filter((v): v is number => v != null)));
 }
 
+/** 1710 → "28:30", 3725 → "1:02:05" */
+export function formatDuration(totalSeconds: number): string {
+  const t = Math.round(totalSeconds);
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+  const ss = String(s).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+
+/** Seconds per km, or undefined without a distance. */
+export function paceOf(s: SetValue): number | undefined {
+  return s.km && s.seconds ? s.seconds / s.km : undefined;
+}
+
+/** 329 → "5:29" */
+export const formatPace = (secondsPerKm: number) => formatDuration(secondsPerKm);
+
+/** 1000 → "1 000" */
+const formatMeters = (m: number) => m.toLocaleString('sv-SE');
+
 /** Short value for one set, as shown in the set boxes. */
 export function setLabel(kind: Exercise['kind'], s: SetValue): string[] {
   switch (kind) {
@@ -23,6 +55,11 @@ export function setLabel(kind: Exercise['kind'], s: SetValue): string[] {
     case 'time': return [`${s.seconds ?? 0} s`];
     case 'weightReps': return [`${formatNumber(s.weight ?? 0)}×${s.reps ?? 0}`];
     case 'cardio': return [`${s.minutes ?? 0} min`, `${s.watts ?? 0} W`];
+    case 'run': {
+      const pace = paceOf(s);
+      return [`${formatNumber(s.km ?? 0)} km`, formatDuration(s.seconds ?? 0), ...(pace ? [`${formatPace(pace)}/km`] : [])];
+    }
+    case 'swim': return [`${formatMeters(s.meters ?? 0)} m`];
   }
 }
 
@@ -48,6 +85,11 @@ export function entrySummary(ex: Exercise | undefined, e: ExerciseEntry): string
       return `${name} ${sets.map((s) => `${formatNumber(s.weight ?? 0)}×${s.reps ?? 0}`).join(' · ')}`;
     }
     case 'cardio': return `${name} ${sets[0].minutes ?? 0} min, ${sets[0].watts ?? 0} W`;
+    case 'run': {
+      const pace = paceOf(sets[0]);
+      return `${name} ${formatNumber(sets[0].km ?? 0)} km${pace ? `, ${formatPace(pace)} min/km` : ''}`;
+    }
+    case 'swim': return `${name} ${formatMeters(sets[0].meters ?? 0)} m`;
   }
 }
 
@@ -158,17 +200,27 @@ export function weightChange(days: Day[], from: string, to: string): number | un
 
 export interface ExercisePoint {
   date: string;
-  /** The value charted: most reps, longest hold, heaviest kg, highest watts. */
+  /** The value charted: most reps, longest hold, heaviest kg, highest watts, fastest pace (s/km), longest swim (m). */
   v: number;
-  /** Tie-break: reps at the heaviest weight (weight × reps); minutes (cardio). */
+  /** Tie-break: reps at the heaviest weight (weight × reps); minutes (cardio); km (run). */
   v2: number;
   entry: ExerciseEntry;
+}
+
+/** Running: a lower pace is better. Everything else: higher is better. */
+export const lowerIsBetter = (kind: Exercise['kind']) => kind === 'run';
+
+/** Is point p better than q? */
+function beats(kind: Exercise['kind'], p: { v: number; v2: number }, q: { v: number; v2: number }): boolean {
+  if (p.v !== q.v) return lowerIsBetter(kind) ? p.v < q.v : p.v > q.v;
+  return p.v2 > q.v2;
 }
 
 /** The best value of each session, oldest first. */
 export function exerciseSeries(days: Day[], ex: Exercise): ExercisePoint[] {
   const pts: ExercisePoint[] = [];
   for (const d of [...days].sort((a, b) => a.date.localeCompare(b.date))) {
+    if (!countsOnDay(d, ex)) continue;
     let best: ExercisePoint | undefined;
     for (const e of d.exercises) {
       if (e.exerciseId !== ex.id || !e.sets.length) continue;
@@ -184,8 +236,15 @@ export function exerciseSeries(days: Day[], ex: Exercise): ExercisePoint[] {
           const s = e.sets.reduce((a, b) => ((b.watts ?? 0) > (a.watts ?? 0) ? b : a));
           v = s.watts ?? 0; v2 = s.minutes ?? 0; break;
         }
+        case 'run': {
+          const pace = paceOf(e.sets[0]);
+          if (pace == null) continue; // no distance or time: nothing to compare
+          v = pace; v2 = e.sets[0].km ?? 0; break;
+        }
+        case 'swim': v = Math.max(...e.sets.map((s) => s.meters ?? 0)); break;
       }
-      if (!best || v > best.v || (v === best.v && v2 > best.v2)) best = { date: d.date, v, v2, entry: e };
+      const p = { v, v2 };
+      if (!best || beats(ex.kind, p, best)) best = { date: d.date, v, v2, entry: e };
     }
     if (best) pts.push(best);
   }
@@ -197,9 +256,28 @@ export function bestIndex(pts: ExercisePoint[], kind: Exercise['kind']): number 
   let b = 0;
   pts.forEach((p, i) => {
     const q = pts[b];
-    if (p.v > q.v || (kind === 'weightReps' && p.v === q.v && p.v2 > q.v2)) b = i;
+    if (p.v !== q.v ? beats(kind, p, q) : kind === 'weightReps' && p.v2 > q.v2) b = i;
   });
   return b;
+}
+
+/** How a charted value reads: "5:29" for pace, "1 000" for meters, "12,5" otherwise. */
+export function formatValue(kind: Exercise['kind'], v: number): string {
+  if (kind === 'run') return formatPace(v);
+  if (kind === 'swim') return formatMeters(v);
+  return formatNumber(v);
+}
+
+/** Unit for the exercise chart. */
+export function chartUnit(kind: Exercise['kind']): string {
+  switch (kind) {
+    case 'weightReps': return 'kg';
+    case 'cardio': return 'W';
+    case 'time': return 's';
+    case 'run': return 'min/km';
+    case 'swim': return 'm';
+    case 'reps': return 'reps';
+  }
 }
 
 /** "7" + "reps", "90" + "s", "14" + "kg × 10", "136" + "W · 30 min" */
@@ -209,5 +287,7 @@ export function recordLabel(kind: Exercise['kind'], p: ExercisePoint): [string, 
     case 'time': return [String(p.v), 's'];
     case 'weightReps': return [formatNumber(p.v), `kg × ${p.v2}`];
     case 'cardio': return [String(p.v), `W · ${p.v2} min`];
+    case 'run': return [formatPace(p.v), `min/km · ${formatNumber(p.v2)} km`];
+    case 'swim': return [formatMeters(p.v), 'm'];
   }
 }

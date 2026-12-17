@@ -5,30 +5,44 @@ import { Segmented, Stepper, Switch } from '../components/Controls.tsx';
 import { useExercises } from '../data/hooks.ts';
 import * as repo from '../data/repo.ts';
 import type { Exercise, ExerciseEntry, SetValue } from '../data/types.ts';
-import { lastTimeLabel } from '../lib/stats.ts';
+import { formatPace, lastTimeLabel, paceOf } from '../lib/stats.ts';
 
 interface Props {
   open: boolean;
   date: string;
   /** Present when editing an existing entry. */
   entry?: ExerciseEntry;
+  /** Only offer exercises of this session type (Styrketräning's "Lägg till"). */
+  typeId?: string;
+  /** Already chosen on the day (Kondition: Cykel / Löpning / Simning / Hopprep): no picker. */
+  exerciseId?: string;
   onClose: () => void;
 }
 
-export function ExerciseSheet({ open, date, entry, onClose }: Props) {
+export function ExerciseSheet({ open, date, entry, typeId, exerciseId, onClose }: Props) {
+  const exercises = useExercises();
+  const chosen = exercises.find((e) => e.id === (entry?.exerciseId ?? exerciseId));
+  const title = entry ? `Ändra ${chosen ? chosen.name.toLowerCase() : 'övning'}` : chosen ? chosen.name : 'Lägg till övning';
+  // A sheet reopened while it is still sliding away is brought back, not remounted:
+  // a new key per opening gives the form a fresh start.
+  const [opening, setOpening] = useState(0);
+  useEffect(() => { if (open) setOpening((n) => n + 1); }, [open]);
   return (
-    <Sheet open={open} onClose={onClose} title={entry ? 'Ändra övning' : 'Lägg till övning'}>
-      <ExerciseForm date={date} entry={entry} onDone={onClose} />
+    <Sheet open={open} onClose={onClose} title={title}>
+      <ExerciseForm key={opening} date={date} entry={entry} typeId={typeId} exerciseId={exerciseId} onDone={onClose} />
     </Sheet>
   );
 }
 
-function defaultSets(kind: Exercise['kind']): SetValue[] {
-  switch (kind) {
+function defaultSets(ex: Exercise): SetValue[] {
+  if (ex.id === 'hopprep') return [{ seconds: 60 }, { seconds: 60 }, { seconds: 60 }];
+  switch (ex.kind) {
     case 'reps': return [{ reps: 8 }, { reps: 8 }, { reps: 8 }];
     case 'time': return [{ seconds: 30 }, { seconds: 30 }, { seconds: 30 }];
     case 'weightReps': return [{ weight: 10, reps: 8 }, { weight: 10, reps: 8 }, { weight: 10, reps: 8 }];
     case 'cardio': return [{ minutes: 30, watts: 130 }];
+    case 'run': return [{ km: 5, seconds: 30 * 60 }];
+    case 'swim': return [{ meters: 1000 }];
   }
 }
 
@@ -37,17 +51,25 @@ const HEADINGS: Record<Exercise['kind'], string> = {
   time: 'Sekunder',
   weightReps: 'Kg × reps',
   cardio: 'Pass',
+  run: 'Pass',
+  swim: 'Pass',
 };
 
-function ExerciseForm({ date, entry, onDone }: { date: string; entry?: ExerciseEntry; onDone: () => void }) {
-  const exercises = useExercises();
-  const [exerciseId, setExerciseId] = useState<string | undefined>(entry?.exerciseId);
+/** One entry for the whole session (no "+ Set"). */
+const SINGLE: Exercise['kind'][] = ['cardio', 'run', 'swim'];
+
+function ExerciseForm({ date, entry, typeId, exerciseId: preset, onDone }: {
+  date: string; entry?: ExerciseEntry; typeId?: string; exerciseId?: string; onDone: () => void;
+}) {
+  const all = useExercises();
+  const exercises = typeId ? all.filter((e) => e.defaultSessionType === typeId) : all;
+  const [exerciseId, setExerciseId] = useState<string | undefined>(entry?.exerciseId ?? preset);
   const [sets, setSets] = useState<SetValue[] | null>(entry ? entry.sets : null);
   const [options, setOptions] = useState<Record<string, boolean | string>>(entry?.options ?? {});
   const [last, setLast] = useState<ExerciseEntry | undefined>();
 
   const exId = exerciseId ?? exercises[0]?.id;
-  const exercise = exercises.find((e) => e.id === exId);
+  const exercise = all.find((e) => e.id === exId);
 
   // Load "last time" for the chosen exercise; a new entry starts from it.
   useEffect(() => {
@@ -57,7 +79,7 @@ function ExerciseForm({ date, entry, onDone }: { date: string; entry?: ExerciseE
       if (!live) return;
       setLast(prev);
       if (!entry) {
-        setSets(prev ? prev.sets.map((s) => ({ ...s })) : defaultSets(exercise.kind));
+        setSets(prev ? prev.sets.map((s) => ({ ...s })) : defaultSets(exercise));
         setOptions(prev?.options ?? (exercise.option?.kind === 'choice' ? { [exercise.option.key]: exercise.option.choices[0] } : {}));
       }
     });
@@ -87,9 +109,13 @@ function ExerciseForm({ date, entry, onDone }: { date: string; entry?: ExerciseE
     onDone();
   };
 
+  const one = sets[0];
+  const runMin = Math.floor((one.seconds ?? 0) / 60), runSec = (one.seconds ?? 0) % 60;
+  const pace = exercise.kind === 'run' ? paceOf(one) : undefined;
+
   return (
     <>
-      {!entry && (
+      {!entry && !preset && (
         <div className="picker" role="group" aria-label="Övning">
           {exercises.map((e) => (
             <button key={e.id} className="press" aria-pressed={e.id === exercise.id} onClick={() => setExerciseId(e.id)}>
@@ -98,22 +124,51 @@ function ExerciseForm({ date, entry, onDone }: { date: string; entry?: ExerciseE
           ))}
         </div>
       )}
-      {entry && <div className="sheet-meta" style={{ paddingTop: 0, fontSize: '1rem', color: 'var(--text)' }}>{exercise.name}</div>}
 
-      <div className="card" style={{ paddingTop: '.75rem', paddingBottom: exercise.kind === 'cardio' ? '.25rem' : 0 }}>
+      <div className="card" style={{ paddingTop: '.75rem', paddingBottom: SINGLE.includes(exercise.kind) ? '.25rem' : 0 }}>
         <div className="card-h">{HEADINGS[exercise.kind]}</div>
-        {exercise.kind === 'cardio' ? (
+
+        {exercise.kind === 'cardio' && (
           <>
             <div className="set-row">
               <span className="l">Tid</span>
-              <Stepper label="minuter" unit="min" value={sets[0].minutes ?? 0} step={1} max={600} onChange={(v) => update(0, { minutes: v })} />
+              <Stepper label="minuter" unit="min" value={one.minutes ?? 0} step={1} max={600} onChange={(v) => update(0, { minutes: v })} />
             </div>
             <div className="set-row">
               <span className="l">Snitteffekt</span>
-              <Stepper label="watt" unit="W" value={sets[0].watts ?? 0} step={1} max={2000} onChange={(v) => update(0, { watts: v })} />
+              <Stepper label="watt" unit="W" value={one.watts ?? 0} step={1} max={2000} onChange={(v) => update(0, { watts: v })} />
             </div>
           </>
-        ) : (
+        )}
+
+        {exercise.kind === 'run' && (
+          <>
+            <div className="set-row">
+              <span className="l">Distans</span>
+              <Stepper decimals label="kilometer" unit="km" value={one.km ?? 0} step={0.1} max={200} onChange={(v) => update(0, { km: v })} />
+            </div>
+            <div className="set-row">
+              <span className="l">Tid</span>
+              <Stepper compact label="minuter" unit="min" value={runMin} step={1} max={999}
+                onChange={(v) => update(0, { seconds: v * 60 + runSec })} />
+              <Stepper compact label="sekunder" unit="s" value={runSec} step={5} max={59}
+                onChange={(v) => update(0, { seconds: runMin * 60 + v })} />
+            </div>
+            <div className="set-row">
+              <span className="l">Tempo</span>
+              <span className="pace">{pace ? `${formatPace(pace)} min/km` : '–'}</span>
+            </div>
+          </>
+        )}
+
+        {exercise.kind === 'swim' && (
+          <div className="set-row">
+            <span className="l">Distans</span>
+            <Stepper label="meter" unit="m" value={one.meters ?? 0} step={25} max={20000} onChange={(v) => update(0, { meters: v })} />
+          </div>
+        )}
+
+        {!SINGLE.includes(exercise.kind) && (
           <>
             {sets.map((s, i) => (
               <div className="set-row" key={i}>
@@ -166,7 +221,7 @@ function ExerciseForm({ date, entry, onDone }: { date: string; entry?: ExerciseE
 
       <div className="sheet-meta">{last ? `Förra gången: ${lastTimeLabel(exercise, last)}` : 'Första gången'}</div>
       <button className="primary press" onClick={save}>Spara</button>
-      {entry && <button className="danger-link press" onClick={del}>Ta bort övningen</button>}
+      {entry && <button className="danger-link press" onClick={del}>Ta bort</button>}
     </>
   );
 }

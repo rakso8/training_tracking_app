@@ -2,7 +2,7 @@
 import type { Day, Exercise, SessionType, WeekNote } from '../data/types.ts';
 import { addDays, isoWeek, weekKey, WEEKDAYS } from './dates.ts';
 import type { Cell, SheetData } from './xlsx.ts';
-import { entrySummary } from './stats.ts';
+import { activeEntries, entrySummary } from './stats.ts';
 
 export interface ExcelInput {
   from: string;
@@ -36,16 +36,17 @@ export function buildTrainingSheets({ from, to, days, weekNotes, sessionTypes, e
       d && d.status !== 'away' ? d.sessionTypes.length || null : null,
       d ? d.sessionTypes.map(typeName).join(', ') : '',
       d?.weight != null ? { kg: d.weight } : null,
-      d ? d.exercises.map((e) => entrySummary(exById.get(e.exerciseId), e)).join(' · ') : '',
+      d ? activeEntries(d, exercises).map((e) => entrySummary(exById.get(e.exerciseId), e)).join(' · ') : '',
       d?.note ?? '',
     ]);
-    for (const e of d?.exercises ?? []) {
+    for (const e of d ? activeEntries(d, exercises) : []) {
       const ex = exById.get(e.exerciseId);
       const opt = ex?.option && e.options?.[ex.option.key];
       const optText = ex?.option?.kind === 'toggle' ? (opt === true ? ex.option.label : '') : typeof opt === 'string' ? opt : '';
       e.sets.forEach((s, i) => setRows.push([
         { date }, ex?.name ?? e.exerciseId, optText, i + 1,
         s.reps ?? null, s.seconds ?? null, s.weight ?? null, s.minutes ?? null, s.watts ?? null,
+        s.km ?? null, s.meters ?? null,
       ]));
     }
   }
@@ -64,8 +65,9 @@ export function buildTrainingSheets({ from, to, days, weekNotes, sessionTypes, e
     },
     {
       name: 'Pass',
-      widths: [12, 24, 16, 5, 6, 9, 6, 8, 6],
-      header: ['Datum', 'Övning', 'Alternativ', 'Set', 'Reps', 'Sekunder', 'Kg', 'Minuter', 'Watt'],
+      widths: [12, 24, 16, 5, 6, 9, 6, 8, 6, 6, 7],
+      // Löpning: total time in Sekunder, distance in Km. Simning: Meter.
+      header: ['Datum', 'Övning', 'Alternativ', 'Set', 'Reps', 'Sekunder', 'Kg', 'Minuter', 'Watt', 'Km', 'Meter'],
       rows: setRows,
     },
     { name: 'Veckoanteckningar', widths: [10, 80], header: ['Vecka', 'Anteckning'], rows: noteRows },

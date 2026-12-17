@@ -16,7 +16,7 @@ import {
 import { useEditMode } from '../lib/edit.tsx';
 import { formatKg, formatKgDiff } from '../lib/format.ts';
 import { useWide } from '../lib/layout.ts';
-import { average, entrySummary, sessionCount, setLabel } from '../lib/stats.ts';
+import { activeEntries, average, entrySummary, sessionCount, setLabel } from '../lib/stats.ts';
 import { useToday } from '../lib/useToday.ts';
 import { DaySheet } from './DaySheet.tsx';
 
@@ -172,7 +172,7 @@ function WeekBody({ monday, today, days, onOpenDay }: BodyProps) {
       {trainingDays.length > 0 && (
         <section className="card tight" aria-label="Träningsdagar">
           {trainingDays.map((d) => {
-            const parts = d.exercises.map((e) => entrySummary(exercises.find((x) => x.id === e.exerciseId), e));
+            const parts = activeEntries(d, exercises).map((e) => entrySummary(exercises.find((x) => x.id === e.exerciseId), e));
             const typeNames = d.sessionTypes.map((id) => types.find((t) => t.id === id)?.name).filter(Boolean).join(' + ');
             const inner = (
               <>
@@ -221,8 +221,8 @@ function WeekBodyWide({ monday, today, days, onOpenDay }: BodyProps) {
             <>
               <div className="d">{WEEKDAYS_SHORT[i]} {fromISO(d.date).getDate()}</div>
               <div>
-                {d.exercises.length === 0 && <div className="exl"><span className="n muted">{typeNames || 'Träning'}</span></div>}
-                {d.exercises.map((e) => {
+                {activeEntries(d, exercises).length === 0 && <div className="exl"><span className="n muted">{typeNames || 'Träning'}</span></div>}
+                {activeEntries(d, exercises).map((e) => {
                   const ex = exercises.find((x) => x.id === e.exerciseId);
                   return (
                     <div className="exl" key={e.id}>

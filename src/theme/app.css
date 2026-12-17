@@ -557,3 +557,10 @@ button:disabled { cursor: default; opacity: .35; }
 @media (min-width: 1024px) {
   .toast { bottom: 1.5rem; left: calc(50% + 116px); }
 }
+
+/* Kondition card: the row of choices (Cykel / Löpning / …) and the logged entries */
+.picker.add-row { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding-bottom: 0; margin-top: .75rem; overflow: visible; }
+.picker.add-row button { display: flex; align-items: center; justify-content: center; gap: .3rem; min-height: 2.75rem; }
+.picker.add-row + .entries { margin-top: .5rem; border-top: 1px solid var(--border); }
+.entries { margin-top: .2rem; }
+.set-row .pace { font-size: 1.125rem; font-weight: 600; padding-right: .5rem; }
